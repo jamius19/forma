@@ -6,6 +6,9 @@
 import { FoldHorizontal, Maximize2, UnfoldHorizontal, X } from "lucide";
 import { iconButton, setIcon } from "../ui";
 
+// Length of the closing animation (lm-fullscreen-out in viewer.css).
+const CLOSE_MS = 180;
+
 // Button that shows target over the whole window (class is-fullscreen). Meanwhile everything
 // else on the page is inert, so focus stays in target. Esc closes. onToggle runs before the
 // focus moves (to focusTarget when opened, back to the button when closed).
@@ -16,7 +19,17 @@ export function fullscreenButton(
 ): HTMLButtonElement {
   const button = iconButton(Maximize2, "Fullscreen");
   let inertNodes: Element[] = [];
+  // Keeps target's place in the page while it is fixed, so the page behind does not move.
+  const placeholder = document.createElement("div");
   const setFullscreen = (on: boolean) => {
+    if (on) {
+      const style = getComputedStyle(target);
+      placeholder.style.height = `${target.offsetHeight}px`;
+      placeholder.style.marginBlock = `${style.marginTop} ${style.marginBottom}`;
+      target.before(placeholder);
+    } else {
+      placeholder.remove();
+    }
     for (const node of inertNodes) {
       node.removeAttribute("inert");
     }
@@ -38,10 +51,27 @@ export function fullscreenButton(
     (on ? focusTarget : button).focus();
   };
 
-  button.onclick = () => setFullscreen(!target.classList.contains("is-fullscreen"));
+  // Opening fades and zooms in by CSS (.is-fullscreen). Closing plays the reverse
+  // (.is-leaving) first; with reduced motion it closes at once.
+  const close = () => {
+    if (target.classList.contains("is-leaving")) {
+      return;
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFullscreen(false);
+      return;
+    }
+    target.classList.add("is-leaving");
+    setTimeout(() => {
+      target.classList.remove("is-leaving");
+      setFullscreen(false);
+    }, CLOSE_MS);
+  };
+
+  button.onclick = () => (target.classList.contains("is-fullscreen") ? close() : setFullscreen(true));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && target.classList.contains("is-fullscreen")) {
-      setFullscreen(false);
+      close();
     }
   });
   return button;

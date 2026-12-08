@@ -4,7 +4,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderMarkdown } from "../src/viewer/render";
 import { addTableControls } from "../src/viewer/tables";
 import { typesetMath } from "../src/viewer/math";
@@ -224,7 +224,13 @@ describe("table controls", () => {
     expect(block.classList.contains("is-fullscreen")).toBe(true);
     expect(root.querySelector("p")!.hasAttribute("inert")).toBe(true);
     expect(document.activeElement).toBe(block.querySelector(".table-scroll"));
+    // Closing waits for its animation.
+    vi.useFakeTimers();
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(block.classList.contains("is-leaving")).toBe(true);
+    vi.runAllTimers();
+    vi.useRealTimers();
     expect(block.classList.contains("is-fullscreen")).toBe(false);
     expect(root.querySelector("p")!.hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(fullscreen);

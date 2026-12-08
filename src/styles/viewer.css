@@ -3,6 +3,12 @@
  * Since: 08/12/2026
  */
 
+/* The scrollbar's space is always kept, so locking the scroll (below) does not move the page
+   sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* Set while a diagram or table is fullscreen. */
 @media screen {
   html.lm-locked {
@@ -193,6 +199,15 @@
     border: 0;
     border-radius: 0;
     background: var(--background);
+  }
+
+  /* Open and close animations; closing time is CLOSE_MS in controls.ts. */
+  :is(.lm-diagram, .lm-table).is-fullscreen {
+    animation: lm-fullscreen-in 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  :is(.lm-diagram, .lm-table).is-fullscreen.is-leaving {
+    animation: lm-fullscreen-out 180ms ease-in forwards;
   }
 
   .is-fullscreen > .lm-controls {
@@ -490,7 +505,25 @@ html.lm-toc-resizing * {
   user-select: none;
 }
 
+@keyframes lm-fullscreen-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes lm-fullscreen-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :is(.lm-diagram, .lm-table).is-fullscreen {
+    animation: none !important;
+  }
+
   .lm-toolbar-items,
   html.lm-toc-animating .lm-page,
   html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
