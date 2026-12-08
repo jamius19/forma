@@ -1,0 +1,34 @@
+/*
+ * Author: Jamius Siam
+ * Since: 08/12/2026
+ */
+
+.lm-options {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  line-height: 1.55rem;
+}
+
+.lm-options h1 {
+  margin: 0 0 2rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.lm-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lm-field label {
+  font-weight: 500;
+}
+
+.lm-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,128 @@
+/*
+ * Author: Jamius Siam
+ * Since: 08/12/2026
+ */
+
+/* highlight.js token colors. The blog uses Shiki with catppuccin-latte (light) and ayu-mirage
+   (dark); these are those palettes mapped onto highlight.js classes. */
+.hljs {
+  --code-text: #4c4f69;
+  --code-comment: #8c8fa1;
+  --code-keyword: #8839ef;
+  --code-string: #40a02b;
+  --code-number: #fe640b;
+  --code-function: #1e66f5;
+  --code-type: #df8e1d;
+  --code-variable: #e64553;
+  --code-operator: #04a5e5;
+  --code-tag: #1e66f5;
+  --code-attribute: #df8e1d;
+  --code-builtin: #d20f39;
+  --code-meta: #ea76cb;
+  --code-punctuation: #7c7f93;
+
+  color: var(--code-text);
+}
+
+:root[data-theme="dark"] .hljs {
+  --code-text: #cccac2;
+  --code-comment: #6e7c8f;
+  --code-keyword: #ffad66;
+  --code-string: #d5ff80;
+  --code-number: #dfbfff;
+  --code-function: #ffd173;
+  --code-type: #73d0ff;
+  --code-variable: #f28779;
+  --code-operator: #f29e74;
+  --code-tag: #5ccfe6;
+  --code-attribute: #ffd173;
+  --code-builtin: #5ccfe6;
+  --code-meta: #f29e74;
+  --code-punctuation: #cccac2b3;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-char.escape_ {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: var(--code-function);
+}
+
+.hljs-type,
+.hljs-title.class_,
+.hljs-title.class_.inherited__ {
+  color: var(--code-type);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params,
+.hljs-property,
+.hljs-deletion {
+  color: var(--code-variable);
+}
+
+.hljs-operator {
+  color: var(--code-operator);
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--code-tag);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--code-attribute);
+}
+
+.hljs-built_in {
+  color: var(--code-builtin);
+}
+
+.hljs-meta,
+.hljs-link,
+.hljs-subst {
+  color: var(--code-meta);
+}
+
+.hljs-punctuation {
+  color: var(--code-punctuation);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}

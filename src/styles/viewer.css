@@ -1,0 +1,468 @@
+/*
+ * Author: Jamius Siam
+ * Since: 08/12/2026
+ */
+
+html.lm-locked {
+  overflow: hidden;
+}
+
+.lm-page {
+  box-sizing: border-box;
+  max-width: calc(var(--lm-width, 800px) + 5rem);
+  /* Centered, but never under the docked table of contents. */
+  margin: 0 auto 0 max(var(--toc-space, 0px), calc((100% - var(--lm-width, 800px) - 5rem) / 2));
+  padding: 3.5rem 2.5rem 4rem;
+}
+
+@media (max-width: 640px) {
+  .lm-page {
+    padding: 3.5rem 1rem 3rem;
+  }
+}
+
+.lm-raw {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border-radius: var(--radius);
+  background: var(--code-background);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Toolbar: fixed top-right, like the blog's theme toggle. */
+.lm-toolbar {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.4);
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  backdrop-filter: blur(4px);
+  font-family: var(--font-sans);
+}
+
+.lm-toolbar.is-collapsed {
+  border-radius: 999px;
+}
+
+.lm-toolbar.is-collapsed .lm-icon-button {
+  border-radius: 999px;
+}
+
+.lm-toolbar-items,
+.lm-segmented {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Collapse: the items shrink into the toggle on the right and fade. Open 180ms ease-out,
+   close 140ms ease-in. visibility keeps collapsed items out of the tab order. */
+.lm-toolbar-items {
+  justify-content: flex-end;
+  max-width: 20rem;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+  transform-origin: right center;
+  transition:
+    max-width 180ms ease-out,
+    margin 180ms ease-out,
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    visibility 180ms;
+}
+
+.lm-toolbar.is-collapsed .lm-toolbar-items {
+  max-width: 0;
+  margin-right: -0.25rem;
+  opacity: 0;
+  transform: scale(0.9);
+  visibility: hidden;
+  transition-duration: 140ms;
+  transition-timing-function: ease-in;
+}
+
+.lm-segmented {
+  gap: 2px;
+  padding: 0 0.25rem;
+  border-inline: 1px solid var(--border);
+}
+
+/* Mermaid diagram with zoom, pan and fullscreen. */
+.lm-diagram {
+  position: relative;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lm-diagram-viewport {
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.6);
+}
+
+.lm-diagram-viewport:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.lm-diagram-canvas {
+  transform-origin: 0 0;
+}
+
+.lm-diagram-canvas svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.lm-diagram.is-zoomed .lm-diagram-viewport,
+.lm-diagram.is-fullscreen .lm-diagram-viewport {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lm-diagram.is-panning .lm-diagram-viewport {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.lm-diagram-controls {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.2);
+  background: color-mix(in oklab, var(--background) 85%, transparent);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.lm-diagram:hover .lm-diagram-controls,
+.lm-diagram:focus-within .lm-diagram-controls,
+.lm-diagram.is-fullscreen .lm-diagram-controls {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .lm-diagram-controls {
+    opacity: 1;
+  }
+}
+
+.lm-diagram.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+}
+
+.lm-diagram.is-fullscreen .lm-diagram-controls {
+  top: 1rem;
+  right: 1rem;
+}
+
+.lm-diagram.is-fullscreen .lm-diagram-viewport {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.lm-diagram.is-fullscreen .lm-diagram-canvas {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 4rem 2rem 2rem;
+}
+
+.lm-diagram.is-fullscreen .lm-diagram-canvas svg {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+}
+
+.lm-markdown .lm-diagram-error {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: calc(0.8rem + 1px);
+}
+
+/* Table of contents: left sidebar, styled like the blog's. Docked from 1024px (see toc.ts),
+   a drawer over the content below that. */
+html.lm-toc-docked {
+  /* 1rem inset on the left and 1rem gap before the content. */
+  --toc-space: calc(var(--toc-width, 20rem) + 2rem);
+}
+
+.lm-toc {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+/* The sidebar keeps its open size when closed, so the list can slide and fade out. Closed,
+   only the toggle takes pointer input. */
+.lm-toc:not(.is-drawer) {
+  bottom: 1rem;
+  width: var(--toc-width, 20rem);
+}
+
+.lm-toc:not(.is-open) {
+  pointer-events: none;
+}
+
+.lm-toc-header .lm-icon-button {
+  pointer-events: auto;
+}
+
+/* Closed list and title: hidden, shifted left. visibility also keeps them out of the tab order
+   and the accessibility tree. */
+.lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc > .lm-toc-list) {
+  opacity: 0;
+  transform: translateX(-1rem);
+  visibility: hidden;
+}
+
+/* Narrow windows: a drawer panel (::before) that slides in from the left over a dimmed
+   backdrop. */
+.lm-toc.is-drawer {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(27rem, calc(100vw - 3rem));
+  max-height: none;
+  padding: 1rem;
+}
+
+.lm-toc.is-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-right: 1px solid var(--border);
+  background: var(--background);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 15%);
+}
+
+.lm-toc.is-drawer:not(.is-open)::before {
+  transform: translateX(-100%);
+  visibility: hidden;
+}
+
+/* Animations run only while toc.ts sets this class, after a toggle by the user: 200ms, ease-out
+   to open, ease-in to close. The page margin moves with the docked sidebar. */
+html.lm-toc-animating .lm-page {
+  transition: margin 200ms ease-out;
+}
+
+html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+html.lm-toc-animating .lm-toc.is-drawer::before {
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out,
+    visibility 200ms;
+}
+
+html.lm-toc-animating .lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+html.lm-toc-animating .lm-toc.is-drawer:not(.is-open)::before {
+  transition-timing-function: ease-in;
+}
+
+html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
+  transition-timing-function: ease-in;
+}
+
+.lm-toc:focus {
+  outline: none;
+}
+
+.lm-toc-backdrop {
+  display: none;
+}
+
+.lm-toc.is-drawer .lm-toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  background: rgb(0 0 0 / 20%);
+}
+
+.lm-toc.is-drawer:not(.is-open) .lm-toc-backdrop {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.lm-toc-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lm-toc:not(.is-open) .lm-icon-button {
+  border-color: var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.lm-toc-title {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.lm-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0 6px;
+  list-style: none;
+}
+
+.lm-toc > .lm-toc-list {
+  position: relative;
+  margin-top: 0.75rem;
+  padding-left: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.lm-toc-list .lm-toc-list {
+  margin-top: 0.4rem;
+}
+
+.lm-toc a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+.lm-toc a:hover,
+.lm-toc a.is-active {
+  color: var(--foreground);
+}
+
+.lm-toc a.is-active {
+  font-weight: 500;
+}
+
+/* Same weights as the document headings (after .is-active so they win). */
+.lm-toc a.lm-toc-h1 {
+  font-weight: 700;
+}
+
+.lm-toc a.lm-toc-h2 {
+  font-weight: 600;
+}
+
+.lm-toc a:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.lm-markdown :is(h1, h2, h3):focus {
+  outline: none;
+}
+
+/* Drag handle on the docked sidebar's right edge (toc-resize.ts). */
+.lm-toc-resize {
+  position: absolute;
+  top: 0;
+  right: -0.6rem;
+  bottom: 0;
+  width: 0.6rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.lm-toc-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 999px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.lm-toc-resize:hover::after,
+.lm-toc-resize:focus-visible::after,
+html.lm-toc-resizing .lm-toc-resize::after {
+  opacity: 1;
+}
+
+.lm-toc-resize:focus-visible {
+  outline: none;
+}
+
+.lm-toc-resize:focus-visible::after {
+  background: var(--ring);
+}
+
+.lm-toc:not(.is-open) .lm-toc-resize,
+.lm-toc.is-drawer .lm-toc-resize {
+  display: none;
+}
+
+html.lm-toc-resizing,
+html.lm-toc-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-toolbar-items,
+  html.lm-toc-animating .lm-page,
+  html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+  html.lm-toc-animating .lm-toc.is-drawer::before {
+    transition: none;
+  }
+}
+
+@media print {
+  .lm-toc,
+  .lm-toolbar {
+    display: none !important;
+  }
+
+  html.lm-toc-docked {
+    --toc-space: 0px;
+  }
+}

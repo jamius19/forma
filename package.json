@@ -1,0 +1,35 @@
+{
+  "name": "leafmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans": "^5.3.4",
+    "@fontsource-variable/google-sans-code": "^5.3.3",
+    "@fontsource/kalam": "^5.3.1",
+    "dompurify": "^3.5.1",
+    "highlight.js": "^11.12.0",
+    "katex": "0.18.10",
+    "lucide": "^1.88.0",
+    "marked": "^18.4.0",
+    "marked-footnote": "^1.4.0",
+    "mermaid": "^12.4.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

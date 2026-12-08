@@ -1,0 +1,178 @@
+/*
+ * Author: Jamius Siam
+ * Since: 08/12/2026
+ */
+
+/* Fonts from jamius19's site (Google Sans, Kalam) and Google Sans Code, bundled locally, latin only. */
+@font-face {
+  font-family: "Leafmark Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Leafmark Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("@fontsource-variable/google-sans-code/files/google-sans-code-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Leafmark Hand";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/kalam/files/kalam-latin-400-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: "Leafmark Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Leafmark Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-hand: "Leafmark Hand", var(--font-sans);
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.215 0.006 285.899);
+  --muted: oklch(0.926 0.003 286.347);
+  --muted-foreground: oklch(0.455 0.006 285.9);
+  --border: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --list-item-color: oklch(0.508 0.006 286.175);
+  --quote-background: oklch(0.928 0.006 264.531);
+  --quote-code: oklch(0.872 0.01 258.338);
+  --quote-mark-opacity: 0.05;
+  --kbd-background: oklch(0.985 0 0);
+  --kbd-border: oklch(0.215 0.006 285.899 / 18%);
+  --alert-note: oklch(0.55 0.14 255);
+  --alert-tip: oklch(0.55 0.13 150);
+  --alert-important: oklch(0.55 0.16 300);
+  --alert-warning: oklch(0.6 0.13 70);
+  --alert-caution: oklch(0.55 0.19 25);
+  /* Glass quote: the --quote-background hue, lighter at the top-left. */
+  --quote-glass-from: oklch(0.965 0.004 264.531 / 80%);
+  --quote-glass-to: oklch(0.918 0.008 264.531 / 85%);
+  --quote-glass-border: oklch(0.215 0.006 285.899 / 4%);
+  --quote-glass-highlight: oklch(1 0 0 / 85%);
+  --quote-glass-sheen: oklch(1 0 0 / 45%);
+  --quote-glass-shadow:
+    0 12px 32px -14px oklch(0.215 0.006 285.899 / 18%),
+    0 2px 6px -2px oklch(0.215 0.006 285.899 / 6%);
+  --code-background: #eff1f5;
+  --code-border: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --footnote-color: oklch(0.589 0.011 286.071);
+  --footnote-text: oklch(0.446 0.03 256.802);
+  --footnote-border: oklch(0.872 0.01 258.338);
+  --footnote-backref: oklch(0.373 0.034 259.733);
+  --radius: 0.45rem;
+
+  color-scheme: light;
+  font-size: 15px;
+}
+
+:root[data-theme="dark"] {
+  --background: oklch(0.201 0.002 286.221);
+  --foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --border: oklch(1 0 0 / 10%);
+  --ring: oklch(0.552 0.016 285.938);
+  --list-item-color: oklch(0.841 0.008 286.221);
+  --quote-background: oklch(0.373 0.034 259.733 / 20%);
+  --quote-code: oklch(0.373 0.034 259.733);
+  --quote-mark-opacity: 0.07;
+  --kbd-background: oklch(0.274 0.006 286.033);
+  --kbd-border: oklch(1 0 0 / 18%);
+  --alert-note: oklch(0.72 0.12 255);
+  --alert-tip: oklch(0.74 0.13 150);
+  --alert-important: oklch(0.72 0.14 300);
+  --alert-warning: oklch(0.8 0.13 80);
+  --alert-caution: oklch(0.7 0.17 25);
+  --quote-glass-from: oklch(0.373 0.034 259.733 / 32%);
+  --quote-glass-to: oklch(0.373 0.034 259.733 / 14%);
+  --quote-glass-border: oklch(1 0 0 / 8%);
+  --quote-glass-highlight: oklch(1 0 0 / 12%);
+  --quote-glass-sheen: oklch(1 0 0 / 5%);
+  --quote-glass-shadow:
+    0 14px 36px -14px oklch(0 0 0 / 55%),
+    0 2px 6px -2px oklch(0 0 0 / 25%);
+  --code-background: #1f2430;
+  --code-border: var(--border);
+  --footnote-color: oklch(0.656 0.012 286.072);
+  --footnote-text: oklch(0.707 0.022 261.325);
+  --footnote-border: oklch(0.373 0.034 259.733);
+  --footnote-backref: oklch(0.872 0.01 258.338);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 1920px) {
+  :root {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Controls shared by the viewer toolbar, diagram controls and the settings page. */
+.lm-select,
+.lm-icon-button {
+  font: inherit;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 0.8);
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+
+.lm-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lm-select {
+  height: 1.9rem;
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+  border-color: var(--border);
+  cursor: pointer;
+}
+
+.lm-select option {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.lm-select:hover,
+.lm-icon-button:hover,
+.lm-icon-button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.lm-select:focus-visible,
+.lm-icon-button:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  outline-offset: 1px;
+}

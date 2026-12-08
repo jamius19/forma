@@ -1,0 +1,179 @@
+/*
+ * Author: Jamius Siam
+ * Since: 08/12/2026
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderMarkdown } from "../src/viewer/render";
+import { buildToc, createToc } from "../src/viewer/toc";
+
+// Stub of the extension storage API, set before ext.ts loads.
+const storageCalls = vi.hoisted(() => {
+  const calls: object[] = [];
+  (globalThis as { chrome?: unknown }).chrome = {
+    storage: { local: { set: async (values: object) => void calls.push(values) } },
+  };
+  return calls;
+});
+
+// jsdom has no matchMedia. This stub lets a test flip the 1024px breakpoint.
+const media = {
+  matches: true,
+  listeners: [] as (() => void)[],
+  addEventListener(_type: string, listener: () => void) {
+    this.listeners.push(listener);
+  },
+};
+window.matchMedia = (() => media) as unknown as typeof window.matchMedia;
+
+function setWide(wide: boolean): void {
+  media.matches = wide;
+  media.listeners.forEach((listener) => listener());
+}
+
+function article(source: string): HTMLElement {
+  const root = document.createElement("article");
+  renderMarkdown(source, root);
+  document.body.replaceChildren(root);
+  return root;
+}
+
+describe("createToc", () => {
+  beforeEach(() => setWide(true));
+
+  it("returns nothing for a document without H1-H3", () => {
+    expect(createToc(article("Text only.\n\n#### Small"), false)).toBeUndefined();
+  });
+
+  it("hides the sidebar and undocks the page in raw view", () => {
+    const toc = createToc(article("# One\n\n## Two"), false)!;
+    document.body.append(toc.element);
+    expect(document.documentElement.classList.contains("lm-toc-docked")).toBe(true);
+    toc.setHidden(true);
+    expect(toc.element.hidden).toBe(true);
+    expect(document.documentElement.classList.contains("lm-toc-docked")).toBe(false);
+    toc.setHidden(false);
+  });
+
+  it("closes the narrow drawer when the breakpoint changes", () => {
+    const toc = createToc(article("# One"), false)!;
+    document.body.append(toc.element);
+    setWide(false);
+    const toggle = toc.element.querySelector("button")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toc.element.classList.contains("is-drawer")).toBe(true);
+    toggle.click();
+    expect(toc.element.classList.contains("is-open")).toBe(true);
+    setWide(true);
+    setWide(false);
+    expect(toc.element.classList.contains("is-open")).toBe(false);
+  });
+
+  it("animates only a toggle by the user", () => {
+    vi.useFakeTimers();
+    const root = document.documentElement;
+    // An earlier test's toggle may still have its (real) timer running.
+    root.classList.remove("lm-toc-animating");
+    const toc = createToc(article("# One"), false)!;
+    document.body.append(toc.element);
+    expect(root.classList.contains("lm-toc-animating")).toBe(false);
+    toc.element.querySelector("button")!.click();
+    expect(root.classList.contains("lm-toc-animating")).toBe(true);
+    vi.advanceTimersByTime(300);
+    expect(root.classList.contains("lm-toc-animating")).toBe(false);
+    setWide(false);
+    expect(root.classList.contains("lm-toc-animating")).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("links each heading, even with duplicate raw HTML ids", () => {
+    const root = article('<h2 id="same">First</h2>\n\n<h2 id="same">Second</h2>');
+    expect(buildToc(root).map((node) => node.heading.textContent)).toEqual(["First", "Second"]);
+    const toc = createToc(root, false)!;
+    expect([...toc.element.querySelectorAll("a")].map((link) => link.textContent)).toEqual([
+      "First",
+      "Second",
+    ]);
+  });
+
+  it("drops footnote numbers and falls back to image alt text", () => {
+    const root = article("## Intro[^1]\n\n## ![Logo](x.png)\n\n## ![](y.png)\n\n[^1]: Note.");
+    expect(buildToc(root).map((node) => node.text)).toEqual(["Intro", "Logo"]);
+  });
+
+  describe("resize handle", () => {
+    // jsdom: 1024px window and 16px rem, so the max is min(36, 64 - 27) = 36rem.
+    const width = () => document.documentElement.style.getPropertyValue("--toc-width");
+    const handleOf = (saved: unknown) => {
+      const toc = createToc(article("# One"), false, saved)!;
+      const handle = toc.element.querySelector<HTMLElement>(".lm-toc-resize")!;
+      handle.setPointerCapture = () => {};
+      handle.releasePointerCapture = () => handle.dispatchEvent(new Event("lostpointercapture"));
+      return handle;
+    };
+    const pointer = (type: string, clientX: number) =>
+      Object.assign(new MouseEvent(type, { button: 0, clientX }), { pointerId: 1 });
+    const end = (handle: HTMLElement) => {
+      handle.dispatchEvent(pointer("pointerup", 0));
+      handle.dispatchEvent(new Event("lostpointercapture"));
+    };
+
+    it("clamps stored values and ignores invalid ones", () => {
+      handleOf(30);
+      expect(width()).toBe("30rem");
+      handleOf(10);
+      expect(width()).toBe("14rem");
+      for (const junk of ["abc", { a: 1 }, Number.NaN, 450]) {
+        handleOf(junk);
+        expect(width()).toBe("20rem");
+      }
+      const narrowWindow = window.innerWidth;
+      window.innerWidth = 800;
+      handleOf(30);
+      expect(width()).toBe("23rem");
+      window.innerWidth = narrowWindow;
+    });
+
+    it("saves keyboard changes and resets on double-click", () => {
+      const handle = handleOf(0);
+      handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      expect(width()).toBe("21rem");
+      expect(storageCalls.at(-1)).toEqual({ tocWidth: 21 });
+      handle.dispatchEvent(new MouseEvent("dblclick"));
+      expect(width()).toBe("20rem");
+      expect(storageCalls.at(-1)).toEqual({ tocWidth: 0 });
+    });
+
+    it("saves once after a drag, nothing after a click, and ignores stray pointerups", () => {
+      const handle = handleOf(0);
+      const calls = storageCalls.length;
+
+      handle.dispatchEvent(pointer("pointerdown", 100));
+      handle.dispatchEvent(pointer("pointermove", 132));
+      handle.dispatchEvent(pointer("pointermove", 164));
+      end(handle);
+      expect(width()).toBe("24rem");
+      expect(storageCalls.slice(calls)).toEqual([{ tocWidth: 24 }]);
+
+      handle.dispatchEvent(pointer("pointerdown", 100));
+      end(handle);
+      expect(storageCalls.length).toBe(calls + 1);
+
+      handle.dispatchEvent(new MouseEvent("dblclick"));
+      handle.dispatchEvent(pointer("pointerup", 500));
+      handle.dispatchEvent(new Event("lostpointercapture"));
+      expect(width()).toBe("20rem");
+      expect(storageCalls.at(-1)).toEqual({ tocWidth: 0 });
+    });
+
+    it("cancels a drag with Escape", () => {
+      const handle = handleOf(0);
+      const calls = storageCalls.length;
+      handle.dispatchEvent(pointer("pointerdown", 100));
+      handle.dispatchEvent(pointer("pointermove", 260));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      expect(width()).toBe("20rem");
+      expect(storageCalls.length).toBe(calls);
+    });
+  });
+});

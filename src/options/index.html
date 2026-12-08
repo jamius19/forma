@@ -1,0 +1,27 @@
+<!--
+  Author: Jamius Siam
+  Since: 08/12/2026
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leafmark settings</title>
+    <script type="module" src="./options.ts"></script>
+  </head>
+  <body>
+    <main class="lm-options">
+      <h1>Leafmark settings</h1>
+      <div class="lm-field">
+        <label for="width">Default width</label>
+        <select id="width" class="lm-select"></select>
+      </div>
+      <p class="lm-hint">
+        Used when a markdown page opens. The width control in the viewer toolbar changes the
+        current tab only.
+      </p>
+      <p id="status" class="lm-hint" role="status"></p>
+    </main>
+  </body>
+</html>
