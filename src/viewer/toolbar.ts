@@ -22,7 +22,7 @@ export function createToolbar(options: ToolbarOptions): HTMLElement {
   const toolbar = element("div", "lm-toolbar");
   const items = element("div", "lm-toolbar-items");
   toolbar.setAttribute("role", "toolbar");
-  toolbar.setAttribute("aria-label", "Leafmark");
+  toolbar.setAttribute("aria-label", "Forma");
   items.id = "lm-toolbar-items";
 
   const width = element("select", "lm-select");

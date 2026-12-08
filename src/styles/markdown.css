@@ -407,18 +407,64 @@
   line-height: 1.45;
 }
 
+/* In a list item the code block often follows bare text, which has no bottom margin. */
+.lm-markdown li > pre {
+  margin-top: 0.7em;
+}
+
 .lm-markdown pre,
 .lm-markdown .table-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
 
+/* The table block (tables.ts) holds the scroll box and the controls. */
+.lm-markdown .lm-table {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
 .lm-markdown .table-scroll {
   width: 100%;
-  margin: 1.5rem 0;
   overflow-x: auto;
   border: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
   border-radius: 0.25rem;
+}
+
+/* Widened top-level tables and diagrams (Widen button, controls.ts) are 25% wider than the
+   text: 12.5% more on each side. When one side has no room (the docked table of contents),
+   the other side takes the rest. They never grow past the window edge or under the table of
+   contents (1.5rem gap). Not in print.
+   Inputs: text width (100%), window width (100vw), --toc-space, and --page-pad from
+   viewer.css (.lm-page). */
+@media screen {
+  .lm-markdown > :is(.lm-table, .lm-diagram):not(.is-fullscreen) {
+    transition: margin 250ms ease;
+  }
+
+  .lm-markdown > :is(.lm-table, .lm-diagram).is-widened:not(.is-fullscreen) {
+    --wide-left: max(
+      0px,
+      min(100% * var(--lm-widen, 0.25) / 2, max(var(--page-pad), (100vw - 100%) / 2 - var(--toc-space, 0px)) - 1.5rem)
+    );
+    --wide-right: max(
+      0px,
+      min(
+        100% * var(--lm-widen, 0.25) - var(--wide-left),
+        min(100vw - 100% - var(--page-pad) - var(--toc-space, 0px), (100vw - 100%) / 2) - 1.5rem
+      )
+    );
+
+    width: auto;
+    margin-left: calc(-1 * var(--wide-left));
+    margin-right: calc(-1 * var(--wide-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-markdown > :is(.lm-table, .lm-diagram) {
+    transition: none !important;
+  }
 }
 
 .lm-markdown table {

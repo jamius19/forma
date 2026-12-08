@@ -1,4 +1,4 @@
-# Leafmark demo
+# Forma demo
 
 This file exercises every feature of the viewer. Text can be **bold**, *emphasised*,
 ~~struck through~~, or `inline code`. A bare URL becomes a link: https://example.com.
@@ -99,7 +99,7 @@ echo "done: $?"
 ```
 
 ```json
-{ "name": "leafmark", "private": true, "count": 42 }
+{ "name": "forma", "private": true, "count": 42 }
 ```
 
 ```
@@ -168,7 +168,7 @@ flowchart TB
 sequenceDiagram
   participant U as User
   participant P as Page
-  participant L as Leafmark
+  participant L as Forma
   U->>P: Open README.md
   P->>L: Run content script
   L-->>P: Replace text with rendered view
@@ -178,7 +178,7 @@ sequenceDiagram
 
 ## Footnotes
 
-Leafmark supports footnotes.[^1] They link both ways.[^note]
+Forma supports footnotes.[^1] They link both ways.[^note]
 
 [^1]: Footnotes use the GitHub syntax.
 [^note]: Use the arrow to go back to the text.
@@ -189,7 +189,7 @@ Leafmark supports footnotes.[^1] They link both ways.[^note]
 - Link to a heading in this file: [Back to the table](#table)
 - External link: [CommonMark spec](https://spec.commonmark.org/)
 
-![Leafmark leaf icon](./images/leaf.svg)
+![Forma leaf icon](./images/leaf.svg)
 
 ---
 

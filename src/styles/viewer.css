@@ -3,8 +3,11 @@
  * Since: 08/12/2026
  */
 
-html.lm-locked {
-  overflow: hidden;
+/* Set while a diagram or table is fullscreen. */
+@media screen {
+  html.lm-locked {
+    overflow: hidden;
+  }
 }
 
 .lm-page {
@@ -12,12 +15,15 @@ html.lm-locked {
   max-width: calc(var(--lm-width, 800px) + 5rem);
   /* Centered, but never under the docked table of contents. */
   margin: 0 auto 0 max(var(--toc-space, 0px), calc((100% - var(--lm-width, 800px) - 5rem) / 2));
-  padding: 3.5rem 2.5rem 4rem;
+  /* Side padding; wide tables and diagrams (markdown.css) read it. */
+  --page-pad: 2.5rem;
+  padding: 3.5rem var(--page-pad) 4rem;
 }
 
 @media (max-width: 640px) {
   .lm-page {
-    padding: 3.5rem 1rem 3rem;
+    --page-pad: 1rem;
+    padding: 3.5rem var(--page-pad) 3rem;
   }
 }
 
@@ -136,7 +142,8 @@ html.lm-locked {
   user-select: none;
 }
 
-.lm-diagram-controls {
+/* Controls of diagrams (mermaid.ts) and tables (tables.ts): top right, shown on hover and focus. */
+.lm-controls {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
@@ -151,51 +158,87 @@ html.lm-locked {
   transition: opacity 150ms;
 }
 
-.lm-diagram:hover .lm-diagram-controls,
-.lm-diagram:focus-within .lm-diagram-controls,
-.lm-diagram.is-fullscreen .lm-diagram-controls {
+:is(.lm-diagram, .lm-table):is(:hover, :focus-within, .is-fullscreen) > .lm-controls {
   opacity: 1;
 }
 
+/* Table controls sit centered on the first line of the header row: 1px border, then the
+   cell's top padding and half a line (0.875em text, 0.571em padding, 1.714 line height; see
+   markdown.css). */
+.lm-table > .lm-controls {
+  top: calc(1px + 0.875em * (0.571 + 1.714 / 2));
+  transform: translateY(-50%);
+}
+
 @media (hover: none) {
-  .lm-diagram-controls {
+  .lm-controls {
     opacity: 1;
   }
 }
 
-.lm-diagram.is-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483647;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--background);
+@media screen {
+  /* The table's top-right corner holds the controls, so the last header cell keeps room for
+     them (two buttons). */
+  .lm-markdown .lm-table th:last-child {
+    padding-inline-end: 4.75rem;
+  }
+
+  /* Fullscreen: the block covers the window. Not in print. */
+  :is(.lm-diagram, .lm-table).is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--background);
+  }
+
+  .is-fullscreen > .lm-controls {
+    top: 1rem;
+    right: 1rem;
+    transform: none;
+  }
+
+  .is-fullscreen .lm-widen {
+    display: none;
+  }
+
+  .lm-diagram.is-fullscreen .lm-diagram-viewport {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .lm-diagram.is-fullscreen .lm-diagram-canvas {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 4rem 2rem 2rem;
+  }
+
+  .lm-diagram.is-fullscreen .lm-diagram-canvas svg {
+    width: 100%;
+    height: 100%;
+    max-width: none !important;
+  }
+
+  /* The table fills the window width and scrolls both ways. */
+  .lm-table.is-fullscreen {
+    box-sizing: border-box;
+    padding: 4rem 2rem 2rem;
+  }
+
+  .lm-table.is-fullscreen > .table-scroll {
+    box-sizing: border-box;
+    max-height: 100%;
+    overflow: auto;
+  }
 }
 
-.lm-diagram.is-fullscreen .lm-diagram-controls {
-  top: 1rem;
-  right: 1rem;
-}
-
-.lm-diagram.is-fullscreen .lm-diagram-viewport {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
-}
-
-.lm-diagram.is-fullscreen .lm-diagram-canvas {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 4rem 2rem 2rem;
-}
-
-.lm-diagram.is-fullscreen .lm-diagram-canvas svg {
-  width: 100%;
-  height: 100%;
-  max-width: none !important;
+.lm-table > .table-scroll:focus {
+  outline: none;
 }
 
 .lm-markdown .lm-diagram-error {
@@ -458,7 +501,8 @@ html.lm-toc-resizing * {
 
 @media print {
   .lm-toc,
-  .lm-toolbar {
+  .lm-toolbar,
+  .lm-controls {
     display: none !important;
   }
 

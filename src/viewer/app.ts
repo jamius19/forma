@@ -9,10 +9,11 @@ import "../styles/code.css";
 import "../styles/viewer.css";
 import { ArrowUpRight } from "lucide";
 import { getLocal } from "../platform/ext";
-import { loadDefaultWidth, WIDTHS, type Width } from "../settings";
+import { loadDefaultWidth, loadWidenPercent, WIDTHS, type Width } from "../settings";
 import { applyTheme } from "../theme";
 import { element, icon } from "../ui";
 import { renderMarkdown } from "./render";
+import { addTableControls } from "./tables";
 import { createToc } from "./toc";
 import { createToolbar } from "./toolbar";
 
@@ -56,13 +57,15 @@ export async function start(): Promise<void> {
     document.querySelector("body > pre")?.textContent ??
     document.body.textContent ??
     "";
-  const [width, { toolbarCollapsed, tocCollapsed, tocWidth }] = await Promise.all([
+  const [width, widenPercent, { toolbarCollapsed, tocCollapsed, tocWidth }] = await Promise.all([
     loadDefaultWidth(),
+    loadWidenPercent(),
     getLocal({ toolbarCollapsed: false, tocCollapsed: false, tocWidth: 0 }),
   ]);
 
   const article = element("article", "lm-markdown");
   renderMarkdown(source, article);
+  addTableControls(article);
   markExternalLinks(article);
 
   const raw = element("pre", "lm-raw");
@@ -92,6 +95,7 @@ export async function start(): Promise<void> {
 
   document.title = documentTitle(article);
   setWidth(width);
+  document.documentElement.style.setProperty("--lm-widen", String(widenPercent / 100));
   applyTheme("system", onThemeChange);
   document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar);
   scrollToHash();
@@ -108,7 +112,7 @@ export async function start(): Promise<void> {
       (await import("./math")).typesetMath(article);
     }
   } catch (error) {
-    console.error("Leafmark: math failed", error);
+    console.error("Forma: math failed", error);
   }
   toc?.refresh();
   try {
@@ -117,7 +121,7 @@ export async function start(): Promise<void> {
       await mermaidModule.renderDiagrams(article);
     }
   } catch (error) {
-    console.error("Leafmark: diagrams failed", error);
+    console.error("Forma: diagrams failed", error);
   }
 
   // Math and diagrams change the layout. Scroll again unless the user scrolled meanwhile.

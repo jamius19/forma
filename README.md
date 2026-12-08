@@ -1,4 +1,4 @@
-# Leafmark
+# Forma
 
 A small Chrome (MV3) extension that shows raw markdown files as clean, readable pages.
 
@@ -36,7 +36,7 @@ pnpm icons       # regenerates public/icons/*.png from assets/icon.svg
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and select `dist/chrome`.
 4. For local files: open the extension's **Details** and turn on **Allow access to file URLs**.
-   Without it, Leafmark does not run on `file://` pages.
+   Without it, Forma does not run on `file://` pages.
 5. Open `samples/demo.md` (drag it into a tab) to see every feature.
 
 The settings page is in the extension's **Details** > **Extension options**.

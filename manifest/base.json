@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Leafmark",
+  "name": "Forma",
   "version": "1.0.0",
   "description": "Renders raw markdown files (.md) as clean, readable pages.",
   "icons": {

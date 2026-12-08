@@ -4,9 +4,10 @@
  */
 
 import mermaid from "mermaid";
-import { Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide";
+import { RotateCcw, ZoomIn, ZoomOut } from "lucide";
 import { currentTheme } from "../theme";
-import { element, iconButton, setIcon } from "../ui";
+import { element, iconButton } from "../ui";
+import { fullscreenButton, widenButton } from "./controls";
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 8;
@@ -23,9 +24,14 @@ let renderCount = 0;
 let generation = 0;
 
 // Replaces each `div.mermaid` placeholder (made by render.ts) with a zoomable diagram figure.
+// Only top-level diagrams get a Widen button; nested ones (in lists or quotes) do not widen.
 export async function renderDiagrams(root: ParentNode): Promise<void> {
   for (const placeholder of root.querySelectorAll<HTMLElement>("div.mermaid")) {
-    const diagram = createDiagram(placeholder.textContent ?? "", placeholder);
+    const diagram = createDiagram(
+      placeholder.textContent ?? "",
+      placeholder,
+      placeholder.parentElement === root,
+    );
     diagrams.push(diagram);
   }
   // Mermaid measures label text, so the page fonts must be ready first.
@@ -84,11 +90,11 @@ function addVerticalSpace(svg: SVGSVGElement | null): void {
   }
 }
 
-function createDiagram(source: string, placeholder: HTMLElement): Diagram {
+function createDiagram(source: string, placeholder: HTMLElement, widen: boolean): Diagram {
   const figure = element("figure", "lm-diagram");
   const viewport = element("div", "lm-diagram-viewport");
   const canvas = element("div", "lm-diagram-canvas");
-  const controls = element("div", "lm-diagram-controls");
+  const controls = element("div", "lm-controls");
 
   viewport.tabIndex = 0;
   viewport.setAttribute("role", "group");
@@ -134,37 +140,17 @@ function createDiagram(source: string, placeholder: HTMLElement): Diagram {
   const zoomOut = iconButton(ZoomOut, "Zoom out");
   const zoomIn = iconButton(ZoomIn, "Zoom in");
   const resetButton = iconButton(RotateCcw, "Reset zoom");
-  const fullscreen = iconButton(Maximize2, "Fullscreen");
-
-  // While fullscreen, everything else on the page is inert, so focus stays in the diagram.
-  let inertNodes: Element[] = [];
-  const setFullscreen = (on: boolean) => {
-    for (const node of inertNodes) {
-      node.removeAttribute("inert");
-    }
-    inertNodes = [];
-    let node: Element = figure;
-    while (on && node !== document.body && node.parentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling !== node && !sibling.hasAttribute("inert")) {
-          sibling.setAttribute("inert", "");
-          inertNodes.push(sibling);
-        }
-      }
-      node = node.parentElement;
-    }
-    figure.classList.toggle("is-fullscreen", on);
-    document.documentElement.classList.toggle("lm-locked", on);
-    setIcon(fullscreen, on ? X : Maximize2, on ? "Exit fullscreen" : "Fullscreen");
-    reset();
-    (on ? viewport : fullscreen).focus();
-  };
+  // In fullscreen, focus moves to the viewport, so the zoom and pan keys work.
+  const fullscreen = fullscreenButton(figure, viewport, reset);
 
   zoomOut.onclick = () => zoomCenter(1 / STEP);
   zoomIn.onclick = () => zoomCenter(STEP);
   resetButton.onclick = reset;
-  fullscreen.onclick = () => setFullscreen(!isFullscreen());
-  controls.append(zoomOut, zoomIn, resetButton, fullscreen);
+  controls.append(zoomOut, zoomIn, resetButton);
+  if (widen) {
+    controls.append(widenButton(figure));
+  }
+  controls.append(fullscreen);
 
   // Inline, a plain wheel scrolls the page; Ctrl/Cmd + wheel (and trackpad pinch) zooms.
   // In fullscreen there is no page to scroll, so any wheel zooms.
@@ -223,12 +209,6 @@ function createDiagram(source: string, placeholder: HTMLElement): Diagram {
       return;
     }
     event.preventDefault();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isFullscreen()) {
-      setFullscreen(false);
-    }
   });
 
   figure.append(viewport, controls);

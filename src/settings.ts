@@ -24,6 +24,18 @@ export function saveDefaultWidth(width: Width): Promise<void> {
   return setSynced({ defaultWidth: width });
 }
 
+// How much wider the Widen button makes a table or diagram, in percent of the text width.
+export const WIDEN_PERCENTS = [25, 50, 75, 100] as const;
+
+export async function loadWidenPercent(): Promise<number> {
+  const { widenPercent } = await getSynced({ widenPercent: 25 });
+  return (WIDEN_PERCENTS as readonly number[]).includes(widenPercent) ? widenPercent : 25;
+}
+
+export function saveWidenPercent(percent: number): Promise<void> {
+  return setSynced({ widenPercent: percent });
+}
+
 // Fills a <select> with the width presets.
 export function fillWidthSelect(select: HTMLSelectElement, value: Width): void {
   for (const [key, { label }] of Object.entries(WIDTHS)) {

@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "../src/viewer/render";
+import { addTableControls } from "../src/viewer/tables";
 import { typesetMath } from "../src/viewer/math";
 import { buildToc, type TocNode } from "../src/viewer/toc";
 
@@ -21,8 +22,8 @@ describe("renderMarkdown on samples/demo.md", () => {
   const root = render(demo);
 
   it("renders headings with ids", () => {
-    expect(root.querySelector("h1")?.textContent).toBe("Leafmark demo");
-    expect(root.querySelector("h1")?.id).toBe("leafmark-demo");
+    expect(root.querySelector("h1")?.textContent).toBe("Forma demo");
+    expect(root.querySelector("h1")?.id).toBe("forma-demo");
     expect(root.querySelector("#links-and-images")).not.toBeNull();
     expect(root.querySelectorAll("h6")).toHaveLength(1);
   });
@@ -187,5 +188,45 @@ describe("buildToc", () => {
 
   it("is empty when the document has no H1-H3", () => {
     expect(buildToc(render("Just text.\n\n#### Small heading"))).toEqual([]);
+  });
+});
+
+describe("table controls", () => {
+  const table = "| A | B |\n| - | - |\n| 1 | 2 |";
+  const labels = (block: Element) =>
+    [...block.querySelectorAll(".lm-controls button")].map((button) => button.ariaLabel);
+
+  it("adds Widen to top-level tables only, and Fullscreen to all", () => {
+    const root = render(`${table}\n\n- Item\n\n  ${table.replace(/\n/g, "\n  ")}`);
+    addTableControls(root);
+    const [top, nested] = root.querySelectorAll(".lm-table");
+    expect(top.parentElement).toBe(root);
+    expect(top.querySelector(":scope > .table-scroll > table")).not.toBeNull();
+    expect(labels(top)).toEqual(["Widen", "Fullscreen"]);
+    expect(nested.closest("li")).not.toBeNull();
+    expect(labels(nested)).toEqual(["Fullscreen"]);
+  });
+
+  it("toggles widening and fullscreen", () => {
+    const root = render(`Text.\n\n${table}`);
+    document.body.replaceChildren(root);
+    addTableControls(root);
+    const block = root.querySelector<HTMLElement>(".lm-table")!;
+    const [widen, fullscreen] = block.querySelectorAll("button");
+
+    widen.click();
+    expect(block.classList.contains("is-widened")).toBe(true);
+    expect(widen.getAttribute("aria-pressed")).toBe("true");
+    widen.click();
+    expect(block.classList.contains("is-widened")).toBe(false);
+
+    fullscreen.click();
+    expect(block.classList.contains("is-fullscreen")).toBe(true);
+    expect(root.querySelector("p")!.hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(block.querySelector(".table-scroll"));
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(block.classList.contains("is-fullscreen")).toBe(false);
+    expect(root.querySelector("p")!.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(fullscreen);
   });
 });

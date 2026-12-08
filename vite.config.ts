@@ -19,7 +19,7 @@ const readJson = (file: string) =>
 // Writes manifest.json = manifest/base.json + manifest/<browser>.json (shallow merge).
 function manifest(): Plugin {
   return {
-    name: "leafmark-manifest",
+    name: "forma-manifest",
     generateBundle() {
       const merged = {
         ...readJson("manifest/base.json"),
@@ -38,7 +38,7 @@ function manifest(): Plugin {
 // Content scripts must be classic scripts, so the loader gets its own IIFE build.
 function contentScript(): Plugin {
   return {
-    name: "leafmark-content-script",
+    name: "forma-content-script",
     apply: "build",
     async closeBundle() {
       await build({
@@ -51,7 +51,7 @@ function contentScript(): Plugin {
           lib: {
             entry: resolve(import.meta.dirname, "src/content/loader.ts"),
             formats: ["iife"],
-            name: "leafmarkLoader",
+            name: "formaLoader",
             fileName: () => "content.js",
           },
         },

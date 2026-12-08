@@ -5,7 +5,7 @@
 
 /* Fonts from jamius19's site (Google Sans, Kalam) and Google Sans Code, bundled locally, latin only. */
 @font-face {
-  font-family: "Leafmark Sans";
+  font-family: "Forma Sans";
   font-style: normal;
   font-display: swap;
   font-weight: 400 700;
@@ -14,7 +14,7 @@
 }
 
 @font-face {
-  font-family: "Leafmark Mono";
+  font-family: "Forma Mono";
   font-style: normal;
   font-display: swap;
   font-weight: 300 800;
@@ -23,7 +23,7 @@
 }
 
 @font-face {
-  font-family: "Leafmark Hand";
+  font-family: "Forma Hand";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
@@ -31,9 +31,9 @@
 }
 
 :root {
-  --font-sans: "Leafmark Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Leafmark Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-hand: "Leafmark Hand", var(--font-sans);
+  --font-sans: "Forma Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Forma Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-hand: "Forma Hand", var(--font-sans);
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.215 0.006 285.899);
