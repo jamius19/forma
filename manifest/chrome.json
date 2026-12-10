@@ -1,3 +1,11 @@
 {
-  "minimum_chrome_version": "120"
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "assets/background.js",
+    "type": "module"
+  }
 }

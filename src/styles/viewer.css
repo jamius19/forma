@@ -271,6 +271,21 @@ html {
   color: var(--muted-foreground);
 }
 
+.lm-quick-meaning {
+  display: inline-flex;
+  color: var(--muted-foreground);
+}
+
+.lm-quick-meaning.is-loading {
+  animation: lm-quick-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes lm-quick-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
 .lm-quick-kbd {
   padding: 0.1rem 0.35rem;
   border: 1px solid var(--border);
@@ -989,7 +1004,8 @@ html.lm-toc-resizing * {
 
   .lm-quick,
   .lm-quick::backdrop,
-  .lm-quick-flash {
+  .lm-quick-flash,
+  .lm-quick-meaning.is-loading {
     animation: none !important;
   }
 

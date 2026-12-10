@@ -4,7 +4,8 @@
  */
 
 import type MiniSearch from "minisearch";
-import { Hash, Pilcrow, Search } from "lucide";
+import { Hash, Pilcrow, Search, Sparkles } from "lucide";
+import { getLocal, sendMessage } from "../platform/ext";
 import { element, icon } from "../ui";
 import { SKIP } from "./find";
 import { headingText } from "./toc";
@@ -25,7 +26,58 @@ export interface SearchResult {
   item: SearchItem;
   // Words of the item that matched (lower case), for the highlight.
   terms: string[];
+  // Found by meaning only (semantic search), not by its words.
+  meaning?: boolean;
 }
+
+// Text the semantic model reads for an item: its headings, then its own text.
+export function itemText(item: SearchItem): string {
+  const heading = [...item.path, item.title].filter(Boolean).join(" › ");
+  return (item.text ? `${heading}: ${item.text}` : heading).slice(0, 1000);
+}
+
+// Merges word results with meaning results by reciprocal rank fusion: each list gives an item
+// 1 / (60 + rank), and the sums decide the order. Meaning results count only above a cosine
+// similarity of `threshold`, so unrelated text does not show up.
+export function mergeResults(
+  words: SearchResult[],
+  items: SearchItem[],
+  similarity: number[],
+  limit = 20,
+  threshold = 0.3,
+): SearchResult[] {
+  const scores = new Map<SearchItem, SearchResult & { score: number }>();
+  words.forEach((result, rank) => scores.set(result.item, { ...result, score: 1 / (61 + rank) }));
+  items
+    .map((item, index) => ({ item, value: similarity[index] }))
+    .filter(({ value }) => value >= threshold)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit)
+    .forEach(({ item }, rank) => {
+      const entry = scores.get(item);
+      if (entry) {
+        entry.score += 1 / (61 + rank);
+      } else {
+        scores.set(item, { item, terms: [], meaning: true, score: 1 / (61 + rank) });
+      }
+    });
+  return [...scores.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ score: _score, ...result }) => result);
+}
+
+// Vectors from the semantic model (the offscreen document, through the service worker).
+async function embed(texts: string[]): Promise<number[][]> {
+  const reply = await sendMessage<{ value?: number[][]; error?: string }>({ type: "embed", texts });
+  if (!reply?.value) {
+    throw new Error(reply?.error ?? "No reply from the semantic search model");
+  }
+  return reply.value;
+}
+
+const dot = (a: number[], b: number[]) =>
+  a.reduce((sum, value, index) => sum + value * b[index], 0);
 
 // Shown text of an element, without KaTeX's MathML copy, Mermaid's SVG and buttons.
 function visibleText(root: Element): string {
@@ -76,15 +128,20 @@ export function collectItems(article: HTMLElement): SearchItem[] {
   return items;
 }
 
-// Ranked search over the items: typos allowed (fuzzy), word starts match (prefix), headings
-// count three times as much as text. All words must match; if nothing does, any word may.
+// Ranked search over the items: typos allowed (fuzzy), word starts match (prefix) for words of
+// 3 letters or more (so "in" does not match "invoices"), headings count three times as much as
+// text. All words must match; if nothing does, any word may.
 export function createIndex(
   MiniSearchClass: typeof MiniSearch,
   items: SearchItem[],
 ): (query: string) => SearchResult[] {
   const index = new MiniSearchClass({ fields: ["title", "text"] });
   index.addAll(items.map(({ id, title, text }) => ({ id, title, text })));
-  const options = { boost: { title: 3 }, prefix: true, fuzzy: 0.2 };
+  const options = {
+    boost: { title: 3 },
+    prefix: (term: string) => term.length >= 3,
+    fuzzy: 0.2,
+  };
   return (query) => {
     let results = index.search(query, { ...options, combineWith: "AND" });
     if (!results.length) {
@@ -137,7 +194,8 @@ export function highlight(text: string, terms: string[], length = 160): Document
 // blurred page; the results open below it once there is a query.
 // It searches the rendered document's headings and text (not the raw view). Arrow keys pick
 // a result, Enter jumps to it and flashes it, Esc or a click outside closes. MiniSearch and
-// the index load on the first open.
+// the index load on the first open. With semantic search on (settings page), results also
+// come by meaning: they arrive a moment after the word results and merge into them.
 export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
   const dialog = element("dialog", "lm-quick");
   dialog.setAttribute("aria-label", "Search the document");
@@ -151,7 +209,11 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
   input.setAttribute("aria-controls", "lm-quick-results");
   const kbd = element("kbd", "lm-quick-kbd");
   kbd.textContent = "Esc";
-  field.append(icon(Search), input, kbd);
+  // Shown while semantic search is on; it pulses while the document is being read.
+  const meaningBadge = element("span", "lm-quick-meaning");
+  meaningBadge.append(icon(Sparkles));
+  meaningBadge.hidden = true;
+  field.append(icon(Search), input, meaningBadge, kbd);
   const list = element("div", "lm-quick-results");
   list.id = "lm-quick-results";
   list.setAttribute("role", "listbox");
@@ -159,7 +221,13 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
   dialog.append(field, list);
 
   let search: ((query: string) => SearchResult[]) | undefined;
+  let items: SearchItem[] = [];
   let results: SearchResult[] = [];
+  // Semantic search: the items' vectors (made on the first open with it on), and a counter
+  // that drops replies for an older query.
+  let vectors: Promise<number[][]> | undefined;
+  let semanticTimer = 0;
+  let semanticRun = 0;
   let active = 0;
   let closing = false;
 
@@ -177,7 +245,7 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
     }
   };
 
-  const optionFor = ({ item, terms }: SearchResult, index: number) => {
+  const optionFor = ({ item, terms, meaning }: SearchResult, index: number) => {
     const option = element("div", "lm-quick-item");
     option.id = `lm-quick-${index}`;
     option.setAttribute("role", "option");
@@ -190,7 +258,10 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
     const main = element("span", item.kind === "heading" ? "lm-quick-title" : "lm-quick-snippet");
     main.append(highlight(item.kind === "heading" ? item.title : item.text, terms));
     body.append(main);
-    option.append(icon(item.kind === "heading" ? Hash : Pilcrow), body);
+    option.append(icon(meaning ? Sparkles : item.kind === "heading" ? Hash : Pilcrow), body);
+    if (meaning) {
+      option.title = "Found by meaning";
+    }
     option.addEventListener("pointermove", () => active !== index && setActive(index));
     option.addEventListener("click", () => go(index));
     return option;
@@ -202,17 +273,83 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
     return p;
   };
 
+  const show = (next: SearchResult[], keepActive = false) => {
+    const current = results[active]?.item;
+    results = next;
+    list.replaceChildren(...(results.length ? results.map(optionFor) : [status("No results")]));
+    const kept = keepActive ? results.findIndex((result) => result.item === current) : -1;
+    setActive(Math.max(0, kept));
+  };
+
+  const disableMeaning = (error: unknown) => {
+    console.error("Forma: semantic search failed", error);
+    meaningBadge.hidden = true;
+    vectors = undefined;
+  };
+
+  // Meaning results for the query, 250ms after the last key, merged into the word results.
+  const searchMeaning = (query: string, words: SearchResult[]) => {
+    clearTimeout(semanticTimer);
+    const run = ++semanticRun;
+    if (!vectors || query.length < 3) {
+      return;
+    }
+    semanticTimer = window.setTimeout(async () => {
+      try {
+        const [[queryVector], itemVectors] = await Promise.all([embed([query]), vectors!]);
+        if (run === semanticRun) {
+          const similarity = itemVectors.map((vector) => dot(vector, queryVector));
+          show(mergeResults(words, items, similarity), true);
+        }
+      } catch (error) {
+        disableMeaning(error);
+      }
+    }, 250);
+  };
+
   const render = async () => {
     if (!search) {
       const { default: MiniSearchClass } = await import("minisearch");
-      search ??= createIndex(MiniSearchClass, collectItems(article));
+      if (!search) {
+        items = collectItems(article);
+        search = createIndex(MiniSearchClass, items);
+      }
     }
     const query = input.value.trim();
-    results = query ? search(query) : [];
     // Only the search box shows until there is a query.
     list.hidden = !query;
-    list.replaceChildren(...(results.length ? results.map(optionFor) : [status("No results")]));
-    setActive(0);
+    const words = query ? search(query) : [];
+    show(words);
+    searchMeaning(query, words);
+  };
+
+  // Semantic search is read on every open, so a change on the settings page applies without a
+  // reload. The document is read once (a few seconds for a long one).
+  const startMeaning = async () => {
+    const { semanticSearch, semanticModelReady } = await getLocal({
+      semanticSearch: false,
+      semanticModelReady: false,
+    });
+    const on = semanticSearch && semanticModelReady;
+    meaningBadge.hidden = !on;
+    meaningBadge.title = "Search by meaning is on";
+    if (!on) {
+      vectors = undefined;
+      return;
+    }
+    if (!vectors) {
+      await render();
+      meaningBadge.classList.add("is-loading");
+      meaningBadge.title = "Reading the document for search by meaning…";
+      vectors = embed(items.map(itemText));
+      vectors
+        .then(() => {
+          meaningBadge.classList.remove("is-loading");
+          meaningBadge.title = "Search by meaning is on";
+          void render();
+        })
+        .catch(disableMeaning);
+    }
   };
 
   const open = () => {
@@ -221,6 +358,7 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
     dialog.showModal();
     input.select();
     void render();
+    void startMeaning();
   };
 
   // Fades out (150ms, see viewer.css), then closes; then runs `after`, so the page focus the

@@ -45,6 +45,22 @@
         Sidebar sits beside the text. Drawer opens over the text, so widened tables and diagrams
         can use the full window. Narrow windows always use the drawer.
       </p>
+      <div class="lm-field lm-field-next">
+        <label for="semantic">Search by meaning</label>
+        <input id="semantic" type="checkbox" class="lm-switch" role="switch" />
+      </div>
+      <p class="lm-hint">
+        Ctrl+K search also finds text that means the same in other words. It runs on this
+        computer with a model for English text, downloaded once (about 50 MB).
+      </p>
+      <div id="model" class="lm-model" hidden>
+        <div class="lm-model-row">
+          <span id="model-status" class="lm-model-status"></span>
+          <button id="model-download" type="button" class="lm-button">Download</button>
+          <button id="model-remove" type="button" class="lm-button" hidden>Remove</button>
+        </div>
+        <progress id="model-progress" class="lm-progress" max="1" value="0" hidden></progress>
+      </div>
       <p id="status" class="lm-hint" role="status"></p>
     </main>
   </body>

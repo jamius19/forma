@@ -6,7 +6,13 @@
 import MiniSearch from "minisearch";
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "../src/viewer/render";
-import { collectItems, createIndex, highlight } from "../src/viewer/quick-search";
+import {
+  collectItems,
+  createIndex,
+  highlight,
+  itemText,
+  mergeResults,
+} from "../src/viewer/quick-search";
 
 const SOURCE = [
   "# Setup",
@@ -52,6 +58,26 @@ describe("quick search", () => {
     // No block has both words, so any word may match.
     expect(search("caching logging").length).toBe(2);
     expect(search("zzzz")).toEqual([]);
+    // Short words match whole words only: "in" finds "sign in", not "Install".
+    expect(search("in").map((result) => result.item.text)).toEqual(["Users sign in with a token."]);
+  });
+
+  it("gives the model each item's headings with its text", () => {
+    const list = items();
+    expect(itemText(list[2])).toBe("Setup › Authentication");
+    expect(itemText(list[3])).toBe("Setup › Authentication: Users sign in with a token.");
+  });
+
+  it("merges word and meaning results by rank, keeping only close meanings", () => {
+    const list = items();
+    const words = createIndex(MiniSearch, list)("token");
+    // Meaning: "Authentication" heading is closest, then the token text; the rest is unrelated.
+    const similarity = list.map((_, index) => ({ 2: 0.8, 3: 0.6 })[index] ?? 0.1);
+    const merged = mergeResults(words, list, similarity);
+    expect(merged.map(({ item, meaning }) => [item.title || item.text, Boolean(meaning)])).toEqual([
+      ["Users sign in with a token.", false],
+      ["Authentication", true],
+    ]);
   });
 
   it("marks matched terms in a piece of text around the first match", () => {
