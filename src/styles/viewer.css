@@ -190,16 +190,17 @@ html {
   color: var(--foreground);
 }
 
-/* Quick search (quick-search.ts): a glass box over the blurred page. The search field sits
-   in the middle of the window and the results open below it. Glass: a see-through gradient
-   with a strong blur, a white sheen at the top, a bright inner top edge (the quote block's
-   glass colours) and a deep soft shadow. Opens 160ms ease-out, closes 150ms ease-in. */
+/* Quick search (quick-search.ts): a glass box over the blurred page, 12vh from the top, with
+   the results opening below it. It rises 3rem into place while it fades in. Glass: a see-through gradient with a strong blur, a white sheen at
+   the top, a bright inner top edge (the quote block's glass colours) and a deep soft shadow.
+   Opens in 220ms, closes 150ms ease-in. */
 .lm-quick {
   box-sizing: border-box;
   width: min(40rem, 100vw - 2rem);
   max-width: none;
   max-height: none;
-  margin: calc(50vh - 1.75rem) auto auto;
+  --quick-top: 12vh;
+  margin: var(--quick-top) auto auto;
   padding: 0;
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
@@ -219,7 +220,7 @@ html {
     inset 0 1px 0 var(--quote-glass-highlight),
     0 30px 60px -15px rgb(0 0 0 / 35%),
     0 10px 20px -10px rgb(0 0 0 / 20%);
-  animation: lm-quick-in 160ms ease-out;
+  animation: lm-quick-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .lm-quick[open] {
@@ -229,7 +230,7 @@ html {
 
 .lm-quick::backdrop {
   background: rgb(0 0 0 / 25%);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
   animation: lm-quick-fade 160ms ease-out;
 }
 
@@ -279,7 +280,7 @@ html {
 }
 
 .lm-quick-results {
-  max-height: min(24rem, 50vh - 3rem);
+  max-height: min(28rem, 100vh - var(--quick-top) - 5.5rem);
   padding: 0.4rem;
   border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   overflow-y: auto;
@@ -355,7 +356,7 @@ html {
 @keyframes lm-quick-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translateY(3rem) scale(0.98);
   }
 }
 

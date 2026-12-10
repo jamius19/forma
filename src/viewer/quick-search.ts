@@ -133,7 +133,7 @@ export function highlight(text: string, terms: string[], length = 160): Document
   return fragment;
 }
 
-// Search dialog opened with Ctrl+K: a glass search box in the middle of the window over a
+// Search dialog opened with Ctrl+K: a glass search box near the top of the window over a
 // blurred page; the results open below it once there is a query.
 // It searches the rendered document's headings and text (not the raw view). Arrow keys pick
 // a result, Enter jumps to it and flashes it, Esc or a click outside closes. MiniSearch and
