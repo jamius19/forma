@@ -378,10 +378,21 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   visibility: hidden;
 }
 
+/* The padding and border stay when closed, so the toggle does not move. Open, the row looks
+   like the toolbar. */
 .lm-toc-header {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 1.4);
+}
+
+.lm-toc.is-open .lm-toc-header {
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 .lm-toc:not(.is-open) .lm-icon-button {
@@ -403,9 +414,13 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   margin-left: auto;
 }
 
-/* Depth 1 hides H2 and H3 links, depth 2 hides H3 links, with their nested lists. */
+/* Depth 1 hides H2 and H3 links, depth 2 hides H3 links, with their nested lists. A nested
+   list left with no shown links is hidden too, so its top margin adds no space. Nested lists
+   never hold H1 links. */
 .lm-toc[data-depth="1"] li:has(> :is(.lm-toc-h2, .lm-toc-h3)),
-.lm-toc[data-depth="2"] li:has(> .lm-toc-h3) {
+.lm-toc[data-depth="2"] li:has(> .lm-toc-h3),
+.lm-toc[data-depth="1"] .lm-toc-list .lm-toc-list,
+.lm-toc[data-depth="2"] .lm-toc-list .lm-toc-list:not(:has(> li > .lm-toc-h2)) {
   display: none;
 }
 
@@ -420,7 +435,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 
 .lm-toc > .lm-toc-list {
   position: relative;
-  margin-top: 0.75rem;
+  margin-top: 1.25rem;
   padding-left: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -434,11 +449,21 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 
 /* More space before each H1 link (except the first) and a little more after it. */
 .lm-toc-list > li:not(:first-child):has(> .lm-toc-h1) {
-  margin-top: 0.5rem;
+  margin-top: 0.3rem;
 }
 
 .lm-toc a.lm-toc-h1 + .lm-toc-list {
-  margin-top: 0.65rem;
+  margin-top: 0.6rem;
+}
+
+/* H3 links sit a little closer together. */
+.lm-toc-list:has(> li > .lm-toc-h3) {
+  gap: 0.6rem;
+}
+
+/* A little more space after each H2 link, before its sub-headings. */
+.lm-toc a.lm-toc-h2 + .lm-toc-list {
+  margin-top: 0.55rem;
 }
 
 .lm-toc a {
