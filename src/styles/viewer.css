@@ -432,6 +432,15 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   margin-top: 0.4rem;
 }
 
+/* More space before each H1 link (except the first) and a little more after it. */
+.lm-toc-list > li:not(:first-child):has(> .lm-toc-h1) {
+  margin-top: 0.5rem;
+}
+
+.lm-toc a.lm-toc-h1 + .lm-toc-list {
+  margin-top: 0.65rem;
+}
+
 .lm-toc a {
   display: block;
   overflow-wrap: anywhere;
@@ -450,9 +459,10 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   font-weight: 500;
 }
 
-/* Same weights as the document headings (after .is-active so they win). */
+/* Heading weights: H1 is heavier than the document H1 (700), H2 matches the document (after
+   .is-active so they win). */
 .lm-toc a.lm-toc-h1 {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .lm-toc a.lm-toc-h2 {
