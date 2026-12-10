@@ -429,7 +429,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   flex-direction: column;
   gap: 0.75rem;
   margin: 0;
-  padding: 0 0 0 6px;
+  padding: 0;
   list-style: none;
 }
 
@@ -454,6 +454,64 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 
 .lm-toc a.lm-toc-h1 + .lm-toc-list {
   margin-top: 0.6rem;
+}
+
+/* H1 and H2 rows: a collapse button (or an empty space) on the left, then the link, with the
+   sub-headings under the link. */
+.lm-toc-list > li.has-fold {
+  display: grid;
+  grid-template-columns: 0.85rem minmax(0, 1fr);
+  column-gap: 0.15rem;
+  align-items: start;
+}
+
+.lm-toc-list > li.has-fold > .lm-toc-list {
+  grid-column: 2;
+}
+
+.lm-toc-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.85rem;
+  height: 1.35em;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.lm-toc-fold:hover {
+  color: var(--foreground);
+}
+
+.lm-toc-fold:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.lm-toc-fold svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 150ms;
+}
+
+.lm-toc li.is-collapsed > .lm-toc-fold svg {
+  transform: rotate(-90deg);
+}
+
+.lm-toc li.is-collapsed > .lm-toc-list {
+  display: none;
+}
+
+/* A collapse button has nothing to do when the depth buttons already hide its sub-headings. */
+.lm-toc[data-depth="1"] .lm-toc-fold,
+.lm-toc[data-depth="2"] li:not(:has(> .lm-toc-list > li > .lm-toc-h2)) > .lm-toc-fold {
+  visibility: hidden;
 }
 
 /* H3 links sit a little closer together. */

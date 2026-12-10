@@ -3,9 +3,9 @@
  * Since: 08/12/2026
  */
 
-import { Heading1, Heading2, PanelLeftClose, PanelLeftOpen } from "lucide";
+import { ChevronDown, Heading1, Heading2, PanelLeftClose, PanelLeftOpen } from "lucide";
 import { setLocal } from "../platform/ext";
-import { element, iconButton, setIcon } from "../ui";
+import { element, icon, iconButton, setIcon } from "../ui";
 import { addResizer } from "./toc-resize";
 
 export interface TocNode {
@@ -120,6 +120,14 @@ export function buildToc(root: ParentNode): TocNode[] {
 
 type Entry = [heading: HTMLElement, link: HTMLAnchorElement];
 
+function setFolded(fold: HTMLButtonElement, folded: boolean): void {
+  fold.parentElement?.classList.toggle("is-collapsed", folded);
+  fold.setAttribute("aria-expanded", String(!folded));
+  const label = folded ? "Expand section" : "Collapse section";
+  fold.title = label;
+  fold.setAttribute("aria-label", label);
+}
+
 function renderList(nodes: TocNode[], entries: Entry[]): HTMLUListElement {
   const list = element("ul", "lm-toc-list");
   for (const node of nodes) {
@@ -129,6 +137,20 @@ function renderList(nodes: TocNode[], entries: Entry[]): HTMLUListElement {
     link.textContent = node.text;
     link.className = `lm-toc-h${node.level}`;
     entries.push([node.heading, link]);
+    // H1 and H2 rows start with a collapse button, or an empty space of the same width when
+    // they have no sub-headings, so their text lines up.
+    if (node.level <= 2) {
+      item.classList.add("has-fold");
+      if (node.children.length) {
+        const fold = element("button", "lm-toc-fold");
+        fold.type = "button";
+        fold.append(icon(ChevronDown));
+        setFolded(fold, false);
+        item.append(fold);
+      } else {
+        item.append(element("span", "lm-toc-fold"));
+      }
+    }
     item.append(link);
     if (node.children.length) {
       item.append(renderList(node.children, entries));
@@ -204,10 +226,12 @@ export function createToc(
     }
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const line = atEnd ? innerHeight : 80;
-    // Links hidden by the depth buttons cannot be active.
+    // Links hidden by the depth buttons or inside a collapsed section cannot be active.
     const shown = entries.filter(
-      ([heading]) =>
-        heading.getClientRects().length > 0 && (!depth || Number(heading.tagName[1]) <= depth),
+      ([heading, link]) =>
+        heading.getClientRects().length > 0 &&
+        (!depth || Number(heading.tagName[1]) <= depth) &&
+        !link.parentElement!.parentElement!.closest(".is-collapsed"),
     );
     const passed = shown.filter(([heading]) => heading.getBoundingClientRect().top <= line);
     const next = pinned ?? (passed.pop() ?? shown[0])?.[1];
@@ -303,6 +327,12 @@ export function createToc(
     }
   };
   list.addEventListener("click", (event) => {
+    const fold = (event.target as Element).closest<HTMLButtonElement>("button.lm-toc-fold");
+    if (fold) {
+      setFolded(fold, fold.getAttribute("aria-expanded") === "true");
+      schedule();
+      return;
+    }
     const link = (event.target as Element).closest("a");
     if (!link) {
       return;

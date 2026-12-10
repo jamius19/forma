@@ -119,6 +119,20 @@ describe("createToc", () => {
     expect(createToc(article("# One"), false, 0, "junk")!.element.dataset.depth).toBe("0");
   });
 
+  it("collapses and expands H1 and H2 sections", () => {
+    const toc = createToc(article("# One\n\n## Two\n\n### Three\n\n# Four"), false)!;
+    const folds = toc.element.querySelectorAll<HTMLElement>(".lm-toc-fold");
+    // One, Two: buttons. Four: no sub-headings, so an empty space.
+    expect([...folds].map((fold) => fold.localName)).toEqual(["button", "button", "span"]);
+    const [one] = folds;
+    one.click();
+    expect(one.getAttribute("aria-expanded")).toBe("false");
+    expect(one.parentElement!.classList.contains("is-collapsed")).toBe(true);
+    one.click();
+    expect(one.getAttribute("aria-expanded")).toBe("true");
+    expect(one.parentElement!.classList.contains("is-collapsed")).toBe(false);
+  });
+
   describe("resize handle", () => {
     // jsdom: 1024px window and 16px rem, so the max is min(36, 64 - 27) = 36rem.
     const width = () => document.documentElement.style.getPropertyValue("--toc-width");
