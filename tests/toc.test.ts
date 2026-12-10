@@ -69,6 +69,24 @@ describe("createToc", () => {
     expect(toc.element.classList.contains("is-open")).toBe(false);
   });
 
+  it("uses the drawer on wide windows when asked", () => {
+    setWide(true);
+    const toc = createToc(article("# One"), false, 0, 0, true)!;
+    expect(toc.element.classList.contains("is-drawer")).toBe(true);
+    expect(toc.element.classList.contains("is-open")).toBe(false);
+    expect(document.documentElement.classList.contains("lm-toc-docked")).toBe(false);
+  });
+
+  it("resizes the drawer and saves its own width", () => {
+    const toc = createToc(article("# One"), false, 0, 0, true, 30)!;
+    const width = () => document.documentElement.style.getPropertyValue("--toc-drawer-width");
+    expect(width()).toBe("30rem");
+    const handle = toc.element.querySelector<HTMLElement>('.lm-toc-resize[data-mode="drawer"]')!;
+    handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    expect(width()).toBe("31rem");
+    expect(storageCalls.at(-1)).toEqual({ tocDrawerWidth: 31 });
+  });
+
   it("animates only a toggle by the user", () => {
     vi.useFakeTimers();
     const root = document.documentElement;

@@ -167,21 +167,26 @@ export interface Toc {
   refresh: () => void;
 }
 
-// Left sidebar. Wide windows: docked beside the content, open state stored. Narrow windows:
-// a drawer over the content, closed on load, not stored. Returns undefined without headings.
+// Left sidebar. Wide windows: docked beside the content, open state stored. Narrow windows, and
+// wide ones with drawerOnWide: a drawer over the content, closed on load, not stored. Returns
+// undefined without headings.
 export function createToc(
   article: HTMLElement,
   wideCollapsed: boolean,
   savedWidth: unknown = 0,
   savedDepth: unknown = 0,
+  drawerOnWide = false,
+  savedDrawerWidth: unknown = 0,
 ): Toc | undefined {
   const tree = buildToc(article);
   if (!tree.length) {
     return undefined;
   }
 
-  // Wide enough for the docked sidebar beside the content.
+  // Wide enough for the docked sidebar beside the content. With drawerOnWide (a setting),
+  // wide windows use the drawer too, so the page keeps its full width.
   const wide = matchMedia("(min-width: 1024px)");
+  const docked = () => wide.matches && !drawerOnWide;
 
   const nav = element("nav", "lm-toc");
   nav.setAttribute("aria-label", "Table of contents");
@@ -192,6 +197,7 @@ export function createToc(
   list.id = "lm-toc-list";
 
   const toggle = iconButton(PanelLeftOpen, "");
+  toggle.classList.add("lm-toc-toggle");
   toggle.setAttribute("aria-controls", list.id);
   const title = element("span", "lm-toc-title");
   title.textContent = "Contents";
@@ -225,6 +231,7 @@ export function createToc(
   const backdrop = element("div", "lm-toc-backdrop");
   nav.append(backdrop, header, list, empty);
   addResizer(nav, savedWidth);
+  addResizer(nav, savedDrawerWidth, "drawer");
 
   let depth = savedDepth === 1 || savedDepth === 2 ? savedDepth : 0;
   let searching = false;
@@ -280,7 +287,7 @@ export function createToc(
   };
 
   const apply = () => {
-    const open = wide.matches ? !wideCollapsed : narrowOpen;
+    const open = docked() ? !wideCollapsed : narrowOpen;
     if (!open && nav.contains(document.activeElement) && document.activeElement !== toggle) {
       toggle.focus();
     }
@@ -288,8 +295,8 @@ export function createToc(
     // they can animate and are still out of the tab order and the accessibility tree.
     nav.hidden = hidden;
     nav.classList.toggle("is-open", open);
-    nav.classList.toggle("is-drawer", !wide.matches);
-    document.documentElement.classList.toggle("lm-toc-docked", open && wide.matches && !hidden);
+    nav.classList.toggle("is-drawer", !docked());
+    document.documentElement.classList.toggle("lm-toc-docked", open && docked() && !hidden);
     toggle.setAttribute("aria-expanded", String(open));
     setIcon(
       toggle,
@@ -310,7 +317,7 @@ export function createToc(
 
   const setOpen = (open: boolean) => {
     animate();
-    if (wide.matches) {
+    if (docked()) {
       wideCollapsed = !open;
       setLocal({ tocCollapsed: wideCollapsed });
     } else {
@@ -319,7 +326,7 @@ export function createToc(
     apply();
   };
   const closeDrawer = () => {
-    if (narrowOpen && !wide.matches) {
+    if (narrowOpen && !docked()) {
       setOpen(false);
     }
   };
@@ -410,7 +417,7 @@ export function createToc(
     }
     pinned = link;
     schedule();
-    if (narrowOpen && !wide.matches) {
+    if (narrowOpen && !docked()) {
       setOpen(false);
       // The link is gone; move focus to its heading so keyboard users keep their place.
       const heading = entries.find(([, entry]) => entry === link)![0];
@@ -430,7 +437,7 @@ export function createToc(
       setSearching(false);
       return;
     }
-    if (event.key === "Escape" && !nav.inert && narrowOpen && !wide.matches) {
+    if (event.key === "Escape" && !nav.inert && narrowOpen && !docked()) {
       setOpen(false);
       toggle.focus();
     }

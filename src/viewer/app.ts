@@ -12,6 +12,7 @@ import { assetUrl, getLocal } from "../platform/ext";
 import {
   loadDefaultTheme,
   loadDefaultWidth,
+  loadTocMode,
   loadWidenPercent,
   WIDTHS,
   type Width,
@@ -77,12 +78,20 @@ export async function start(): Promise<void> {
     width,
     widenPercent,
     theme,
-    { toolbarCollapsed, tocCollapsed, tocWidth, tocDepth },
+    tocMode,
+    { toolbarCollapsed, tocCollapsed, tocWidth, tocDepth, tocDrawerWidth },
   ] = await Promise.all([
     loadDefaultWidth(),
     loadWidenPercent(),
     loadDefaultTheme(),
-    getLocal({ toolbarCollapsed: false, tocCollapsed: false, tocWidth: 0, tocDepth: 0 }),
+    loadTocMode(),
+    getLocal({
+      toolbarCollapsed: false,
+      tocCollapsed: false,
+      tocWidth: 0,
+      tocDepth: 0,
+      tocDrawerWidth: 0,
+    }),
   ]);
 
   const article = element("article", "lm-markdown");
@@ -96,7 +105,14 @@ export async function start(): Promise<void> {
 
   const page = element("main", "lm-page");
   page.append(article, raw);
-  const toc = createToc(article, tocCollapsed, tocWidth, tocDepth);
+  const toc = createToc(
+    article,
+    tocCollapsed,
+    tocWidth,
+    tocDepth,
+    tocMode === "drawer",
+    tocDrawerWidth,
+  );
   const find = createFind(() => (raw.hidden ? article : raw));
 
   // Relative links and images resolve against the document URL on their own, since the

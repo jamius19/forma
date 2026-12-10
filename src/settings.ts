@@ -40,6 +40,24 @@ export function saveDefaultTheme(theme: ThemeChoice): Promise<void> {
   return setSynced({ defaultTheme: theme });
 }
 
+// Table of contents on wide windows: a sidebar beside the text, or the drawer that narrow
+// windows use.
+export const TOC_MODES = {
+  sidebar: "Sidebar",
+  drawer: "Drawer",
+} as const;
+
+export type TocMode = keyof typeof TOC_MODES;
+
+export async function loadTocMode(): Promise<TocMode> {
+  const { tocMode } = await getSynced({ tocMode: "sidebar" });
+  return Object.hasOwn(TOC_MODES, tocMode) ? (tocMode as TocMode) : "sidebar";
+}
+
+export function saveTocMode(mode: TocMode): Promise<void> {
+  return setSynced({ tocMode: mode });
+}
+
 // How much wider the Widen button makes a table or diagram, in percent of the text width.
 export const WIDEN_PERCENTS = [25, 50, 75, 100] as const;
 

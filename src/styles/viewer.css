@@ -366,7 +366,7 @@ html.lm-toc-docked {
   pointer-events: none;
 }
 
-.lm-toc-header .lm-icon-button {
+.lm-toc-toggle {
   pointer-events: auto;
 }
 
@@ -386,7 +386,7 @@ html.lm-toc-docked {
   left: 0;
   z-index: 20;
   box-sizing: border-box;
-  width: min(27rem, calc(100vw - 3rem));
+  width: min(var(--toc-drawer-width, 27rem), calc(100vw - 3rem));
   max-height: none;
   padding: 1rem;
 }
@@ -467,7 +467,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   backdrop-filter: blur(4px);
 }
 
-.lm-toc:not(.is-open) .lm-icon-button {
+.lm-toc:not(.is-open) .lm-toc-toggle {
   border-color: var(--border);
   border-radius: 999px;
   background: color-mix(in oklab, var(--background) 80%, transparent);
@@ -709,7 +709,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   outline: none;
 }
 
-/* Drag handle on the docked sidebar's right edge (toc-resize.ts). */
+/* Drag handles on the docked sidebar's and the drawer's right edge (toc-resize.ts). */
 .lm-toc-resize {
   position: absolute;
   top: 0;
@@ -748,8 +748,14 @@ html.lm-toc-resizing .lm-toc-resize::after {
 }
 
 .lm-toc:not(.is-open) .lm-toc-resize,
-.lm-toc.is-drawer .lm-toc-resize {
+.lm-toc.is-drawer .lm-toc-resize[data-mode="sidebar"],
+.lm-toc:not(.is-drawer) .lm-toc-resize[data-mode="drawer"] {
   display: none;
+}
+
+/* The drawer's handle sits centred on its border. */
+.lm-toc-resize[data-mode="drawer"] {
+  right: -0.3rem;
 }
 
 html.lm-toc-resizing,
