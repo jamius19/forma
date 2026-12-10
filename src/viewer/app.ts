@@ -23,6 +23,7 @@ import { renderMarkdown } from "./render";
 import { addTableControls } from "./tables";
 import { addCodeCopy } from "./code";
 import { createFind } from "./find";
+import { createQuickSearch } from "./quick-search";
 import { createToc } from "./toc";
 import { createToolbar } from "./toolbar";
 
@@ -116,6 +117,7 @@ export async function start(): Promise<void> {
     tocDrawerWidth,
   );
   const find = createFind(() => (raw.hidden ? article : raw));
+  const quickSearch = createQuickSearch(article);
 
   // Relative links and images resolve against the document URL on their own, since the
   // rendered markdown lives in the original document.
@@ -141,7 +143,7 @@ export async function start(): Promise<void> {
   setWidth(width);
   document.documentElement.style.setProperty("--lm-widen", String(widenPercent / 100));
   applyTheme(theme, onThemeChange);
-  document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar, find.element);
+  document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar, find.element, quickSearch);
   scrollToHash();
   let userScrolled = false;
   for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {

@@ -190,6 +190,200 @@ html {
   color: var(--foreground);
 }
 
+/* Quick search (quick-search.ts): a glass box over the blurred page. The search field sits
+   in the middle of the window and the results open below it. Glass: a see-through gradient
+   with a strong blur, a white sheen at the top, a bright inner top edge (the quote block's
+   glass colours) and a deep soft shadow. Opens 160ms ease-out, closes 150ms ease-in. */
+.lm-quick {
+  box-sizing: border-box;
+  width: min(40rem, 100vw - 2rem);
+  max-width: none;
+  max-height: none;
+  margin: calc(50vh - 1.75rem) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: calc(var(--radius) * 2);
+  background:
+    linear-gradient(to bottom, var(--quote-glass-sheen), transparent 3.5rem),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--background) 72%, transparent),
+      color-mix(in oklab, var(--background) 58%, transparent)
+    );
+  backdrop-filter: blur(24px) saturate(1.8);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  box-shadow:
+    inset 0 1px 0 var(--quote-glass-highlight),
+    0 30px 60px -15px rgb(0 0 0 / 35%),
+    0 10px 20px -10px rgb(0 0 0 / 20%);
+  animation: lm-quick-in 160ms ease-out;
+}
+
+.lm-quick[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-quick::backdrop {
+  background: rgb(0 0 0 / 25%);
+  backdrop-filter: blur(6px);
+  animation: lm-quick-fade 160ms ease-out;
+}
+
+.lm-quick.is-closing {
+  animation: lm-quick-out 150ms ease-in forwards;
+}
+
+.lm-quick.is-closing::backdrop {
+  animation: lm-quick-fade-out 150ms ease-in forwards;
+}
+
+.lm-quick-field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3.5rem;
+  padding: 0 1.1rem;
+  color: var(--muted-foreground);
+}
+
+.lm-quick-field > svg {
+  flex: none;
+}
+
+.lm-quick-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--foreground);
+  outline: none;
+}
+
+.lm-quick-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.lm-quick-kbd {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.lm-quick-results {
+  max-height: min(24rem, 50vh - 3rem);
+  padding: 0.4rem;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.lm-quick-item {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: calc(var(--radius) * 0.8);
+  cursor: pointer;
+}
+
+.lm-quick-item[aria-selected="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.lm-quick-item > svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--muted-foreground);
+}
+
+.lm-quick-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.lm-quick-path {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-quick-title {
+  font-weight: 500;
+}
+
+.lm-quick-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lm-quick mark {
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--alert-warning) 35%, transparent);
+  color: inherit;
+}
+
+.lm-quick-status {
+  margin: 2rem 0;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The block a result jumps to fades from a highlight. */
+.lm-quick-flash {
+  border-radius: 4px;
+  animation: lm-quick-flash 1.4s ease-out;
+}
+
+@keyframes lm-quick-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes lm-quick-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes lm-quick-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lm-quick-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lm-quick-flash {
+  from {
+    background-color: color-mix(in oklab, var(--alert-warning) 30%, transparent);
+  }
+}
+
 /* Mermaid diagram with zoom, pan and fullscreen. */
 .lm-diagram {
   position: relative;
@@ -789,6 +983,12 @@ html.lm-toc-resizing * {
 
 @media (prefers-reduced-motion: reduce) {
   :is(.lm-diagram, .lm-table).is-fullscreen {
+    animation: none !important;
+  }
+
+  .lm-quick,
+  .lm-quick::backdrop,
+  .lm-quick-flash {
     animation: none !important;
   }
 

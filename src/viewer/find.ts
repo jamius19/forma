@@ -8,7 +8,7 @@ import { element, iconButton } from "../ui";
 
 // Elements whose text is not shown, or is not page content: KaTeX's MathML copy, Mermaid's
 // SVG and the table and diagram buttons.
-const SKIP = "script, style, .katex-mathml, svg, button";
+export const SKIP = "script, style, .katex-mathml, svg, button";
 
 // Elements that end a line, so a match never runs from one block into the next.
 const BLOCK = "p, li, h1, h2, h3, h4, h5, h6, td, th, pre, blockquote, dt, dd, figcaption, div";

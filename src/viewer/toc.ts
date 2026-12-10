@@ -77,7 +77,7 @@ function mathText(math: Element): string {
 
 // Heading text without footnote reference numbers. Image-only headings use the image alt.
 // Math reads as its TeX source until KaTeX runs; refresh() relabels the links after that.
-function headingText(heading: HTMLElement): string {
+export function headingText(heading: HTMLElement): string {
   const copy = heading.cloneNode(true) as HTMLElement;
   for (const ref of copy.querySelectorAll("sup:has([data-footnote-ref]), [data-footnote-ref]")) {
     ref.remove();
