@@ -109,6 +109,62 @@ html {
   border-inline: 1px solid var(--border);
 }
 
+/* Find bar (find.ts), under the toolbar: the toolbar is 1rem from the top and 2.4rem + 2px
+   high, then a 0.5rem gap. Same look as the toolbar. */
+.lm-find {
+  position: fixed;
+  top: calc(3.9rem + 2px);
+  right: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: min(22rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.4);
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  backdrop-filter: blur(4px);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+.lm-find-input {
+  flex: 1;
+  min-width: 0;
+  height: 1.9rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--foreground);
+  outline: none;
+}
+
+.lm-find-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.lm-find-input[aria-invalid="true"] {
+  color: var(--alert-caution);
+}
+
+.lm-find-count {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+::highlight(lm-find) {
+  background-color: color-mix(in oklab, var(--alert-warning) 30%, transparent);
+}
+
+::highlight(lm-find-current) {
+  background-color: color-mix(in oklab, var(--alert-warning) 75%, transparent);
+  color: var(--foreground);
+}
+
 /* Mermaid diagram with zoom, pan and fullscreen. */
 .lm-diagram {
   position: relative;

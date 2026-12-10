@@ -14,6 +14,7 @@ import { applyTheme } from "../theme";
 import { element, icon } from "../ui";
 import { renderMarkdown } from "./render";
 import { addTableControls } from "./tables";
+import { createFind } from "./find";
 import { createToc } from "./toc";
 import { createToolbar } from "./toolbar";
 
@@ -84,6 +85,7 @@ export async function start(): Promise<void> {
   const page = element("main", "lm-page");
   page.append(article, raw);
   const toc = createToc(article, tocCollapsed, tocWidth, tocDepth);
+  const find = createFind(() => (raw.hidden ? article : raw));
 
   // Relative links and images resolve against the document URL on their own, since the
   // rendered markdown lives in the original document.
@@ -99,6 +101,7 @@ export async function start(): Promise<void> {
       article.hidden = showRaw;
       raw.hidden = !showRaw;
       toc?.setHidden(showRaw);
+      find.refresh();
     },
   });
 
@@ -107,7 +110,7 @@ export async function start(): Promise<void> {
   setWidth(width);
   document.documentElement.style.setProperty("--lm-widen", String(widenPercent / 100));
   applyTheme("system", onThemeChange);
-  document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar);
+  document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar, find.element);
   scrollToHash();
   let userScrolled = false;
   for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
