@@ -133,7 +133,7 @@
   --hr-end: color-mix(in oklab, var(--foreground) 6%, transparent);
 
   height: 1px;
-  margin: 3.5rem 0;
+  margin: 2.5rem 0;
   border: 0;
   background: linear-gradient(90deg, var(--hr-end), var(--hr-color) 50%, var(--hr-end));
 }
