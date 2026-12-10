@@ -73,7 +73,6 @@ export interface Find {
 export function createFind(getRoot: () => HTMLElement): Find {
   const bar = element("div", "lm-find");
   bar.setAttribute("role", "search");
-  bar.hidden = true;
   const input = element("input", "lm-find-input");
   input.type = "search";
   input.placeholder = "Find (regex)";
@@ -90,6 +89,7 @@ export function createFind(getRoot: () => HTMLElement): Find {
   CSS.highlights.set("lm-find", all);
   CSS.highlights.set("lm-find-current", current);
 
+  let open = false;
   let ranges: Range[] = [];
   let active = -1;
 
@@ -125,8 +125,11 @@ export function createFind(getRoot: () => HTMLElement): Find {
     show(below < 0 ? 0 : below);
   };
 
-  const setOpen = (open: boolean) => {
-    bar.hidden = !open;
+  // Closed, the bar stays in the layout with visibility: hidden, so it can animate (see
+  // viewer.css) and is still out of the tab order.
+  const setOpen = (value: boolean) => {
+    open = value;
+    bar.classList.toggle("is-open", open);
     if (open) {
       input.focus();
       input.select();
@@ -152,6 +155,11 @@ export function createFind(getRoot: () => HTMLElement): Find {
   close.onclick = () => setOpen(false);
 
   document.addEventListener("keydown", (event) => {
+    // Esc closes the bar wherever the focus is (the input handles it itself).
+    if (event.key === "Escape" && open && !bar.inert) {
+      setOpen(false);
+      return;
+    }
     if (
       event.ctrlKey &&
       !event.shiftKey &&
@@ -168,7 +176,7 @@ export function createFind(getRoot: () => HTMLElement): Find {
   return {
     element: bar,
     refresh: () => {
-      if (!bar.hidden) {
+      if (open) {
         search();
       }
     },

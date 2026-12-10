@@ -213,12 +213,14 @@ export function createToc(
   searchInput.type = "search";
   searchInput.placeholder = "Search (regex)";
   searchInput.setAttribute("aria-label", "Search headings, regular expression");
-  searchInput.hidden = true;
+  // The title and the input share one place, so they can cross-fade (see viewer.css).
+  const heading = element("div", "lm-toc-heading");
+  heading.append(title, searchInput);
   const empty = element("p", "lm-toc-empty");
   empty.textContent = "No matching headings";
   empty.hidden = true;
   const header = element("div", "lm-toc-header");
-  header.append(toggle, searchButton, title, searchInput, depthGroup);
+  header.append(toggle, searchButton, heading, depthGroup);
   // Catches taps outside the open drawer, so they close it without reaching the page.
   const backdrop = element("div", "lm-toc-backdrop");
   nav.append(backdrop, header, list, empty);
@@ -359,12 +361,15 @@ export function createToc(
     empty.hidden = matches.size > 0;
     schedule();
   };
+  // The swap animates only while this class is set, not when the sidebar opens or closes.
+  let searchTimer = 0;
   const setSearching = (on: boolean) => {
     searching = on;
+    nav.classList.add("is-search-animating");
+    clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => nav.classList.remove("is-search-animating"), 200);
     nav.classList.toggle("is-searching", on);
     searchButton.setAttribute("aria-pressed", String(on));
-    title.hidden = on;
-    searchInput.hidden = !on;
     if (on) {
       searchInput.focus();
     } else {
@@ -419,6 +424,12 @@ export function createToc(
     }
   });
   document.addEventListener("keydown", (event) => {
+    // Esc closes an open search first (the input handles it itself when it has focus), then
+    // the narrow drawer.
+    if (event.key === "Escape" && !nav.inert && searching) {
+      setSearching(false);
+      return;
+    }
     if (event.key === "Escape" && !nav.inert && narrowOpen && !wide.matches) {
       setOpen(false);
       toggle.focus();

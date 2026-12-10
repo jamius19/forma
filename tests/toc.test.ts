@@ -147,8 +147,7 @@ describe("createToc", () => {
     };
 
     button.click();
-    expect(input.hidden).toBe(false);
-    expect(toc.element.querySelector<HTMLElement>(".lm-toc-title")!.hidden).toBe(true);
+    expect(toc.element.classList.contains("is-searching")).toBe(true);
     search("^conf|usage");
     expect(listed()).toEqual(["Setup", "Config", "Usage"]);
     search("(");
@@ -157,15 +156,19 @@ describe("createToc", () => {
     search("nothing");
     expect(toc.element.querySelector<HTMLElement>(".lm-toc-empty")!.hidden).toBe(false);
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(input.hidden).toBe(true);
+    expect(toc.element.classList.contains("is-searching")).toBe(false);
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "F", ctrlKey: true, shiftKey: true }),
     );
-    expect(input.hidden).toBe(false);
+    expect(toc.element.classList.contains("is-searching")).toBe(true);
     expect(document.activeElement).toBe(input);
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(input.hidden).toBe(true);
+    expect(toc.element.classList.contains("is-searching")).toBe(false);
     expect(input.value).toBe("");
+    // Esc also closes the search when the focus is elsewhere.
+    button.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(toc.element.classList.contains("is-searching")).toBe(false);
     expect(listed()).toEqual(["Setup", "Install", "Config", "Usage"]);
   });
 

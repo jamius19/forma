@@ -113,6 +113,13 @@ html {
    high, then a 0.5rem gap. Same look as the toolbar. */
 .lm-find {
   position: fixed;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 140ms ease-in,
+    transform 140ms ease-in,
+    visibility 140ms;
   top: calc(3.9rem + 2px);
   right: 1rem;
   z-index: 10;
@@ -128,6 +135,15 @@ html {
   backdrop-filter: blur(4px);
   font-family: var(--font-sans);
   font-size: 0.85rem;
+}
+
+/* Opens like the toolbar items: 180ms ease-out in, 140ms ease-in out. */
+.lm-find.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
 }
 
 .lm-find-input {
@@ -469,8 +485,43 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 }
 
 /* Search input, in the title's place. */
-.lm-toc-search {
+/* Title and search input in one grid cell. Searching, the input fades in from the left and
+   the title fades out; 180ms ease-out, only while toc.ts sets .is-search-animating. */
+.lm-toc-heading {
+  display: grid;
   flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.lm-toc-heading > * {
+  grid-area: 1 / 1;
+}
+
+.lm-toc.is-search-animating .lm-toc-heading > * {
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    visibility 180ms;
+}
+
+.lm-toc.is-searching .lm-toc-title,
+.lm-toc:not(.is-searching) .lm-toc-search {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.lm-toc:not(.is-searching) .lm-toc-search {
+  transform: translateX(-0.5rem);
+}
+
+.lm-toc.is-searching .lm-toc-title {
+  transform: translateX(0.5rem);
+}
+
+.lm-toc-search {
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   height: 1.9rem;
   padding: 0 0.25rem;
@@ -727,6 +778,8 @@ html.lm-toc-resizing * {
   }
 
   .lm-toolbar-items,
+  .lm-find,
+  .lm-toc.is-search-animating .lm-toc-heading > *,
   html.lm-toc-animating .lm-page,
   html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc-depth, .lm-toc-search-button, .lm-toc-search, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
   html.lm-toc-animating .lm-toc.is-drawer::before {
@@ -737,6 +790,7 @@ html.lm-toc-resizing * {
 @media print {
   .lm-toc,
   .lm-toolbar,
+  .lm-find,
   .lm-controls {
     display: none !important;
   }
