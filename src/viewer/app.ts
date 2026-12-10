@@ -8,7 +8,7 @@ import "../styles/markdown.css";
 import "../styles/code.css";
 import "../styles/viewer.css";
 import { ArrowUpRight } from "lucide";
-import { getLocal } from "../platform/ext";
+import { assetUrl, getLocal } from "../platform/ext";
 import { loadDefaultWidth, loadWidenPercent, WIDTHS, type Width } from "../settings";
 import { applyTheme } from "../theme";
 import { element, icon } from "../ui";
@@ -32,6 +32,15 @@ function safeDecode(text: string): string {
 function documentTitle(article: HTMLElement): string {
   const heading = article.querySelector("h1")?.textContent?.trim();
   return heading || safeDecode(location.pathname.split("/").pop() ?? "");
+}
+
+// Replaces any favicon the page has with the extension icon.
+function setFavicon(): void {
+  document.querySelectorAll("link[rel~='icon']").forEach((link) => link.remove());
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.href = assetUrl("icons/icon-32.png");
+  document.head.append(link);
 }
 
 // The browser cannot scroll to #fragment on load, because the target is rendered later.
@@ -94,6 +103,7 @@ export async function start(): Promise<void> {
   });
 
   document.title = documentTitle(article);
+  setFavicon();
   setWidth(width);
   document.documentElement.style.setProperty("--lm-widen", String(widenPercent / 100));
   applyTheme("system", onThemeChange);
