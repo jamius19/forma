@@ -7,12 +7,13 @@
   max-width: 480px;
   margin: 0 auto;
   padding: 3rem 1.5rem;
-  line-height: 1.55rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .lm-options h1 {
   margin: 0 0 2rem;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 500;
 }
 
@@ -31,8 +32,16 @@
   font-weight: 500;
 }
 
+/* Larger than the shared 0.85rem select, to match the page text. */
+.lm-options .lm-select {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+}
+
 .lm-hint {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.5rem;
   color: var(--muted-foreground);
 }
