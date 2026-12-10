@@ -159,9 +159,98 @@ body {
   cursor: pointer;
 }
 
-.lm-select option {
+/* shadcn-style select (select.ts): the trigger takes .lm-select from the hidden <select>. */
+.lm-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0 0.4rem 0 0.6rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.lm-select-trigger svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  opacity: 0.5;
+}
+
+.lm-select-list {
+  position: fixed;
+  z-index: 30;
+  box-sizing: border-box;
+  max-height: calc(100vh - 1rem);
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.8);
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 10%),
+    0 2px 4px -2px rgb(0 0 0 / 10%);
+  transform-origin: top;
+  animation: lm-select-in 120ms ease-out;
+}
+
+.lm-select-list.is-above {
+  transform-origin: bottom;
+}
+
+.lm-select-list.is-closing {
+  pointer-events: none;
+  animation: lm-select-out 120ms ease-in forwards;
+}
+
+.lm-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 2rem 0.375rem 0.5rem;
+  border-radius: calc(var(--radius) * 0.5);
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.lm-select-item:focus {
+  background: var(--muted);
+}
+
+.lm-select-item svg {
+  position: absolute;
+  right: 0.5rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  visibility: hidden;
+}
+
+.lm-select-item[aria-selected="true"] svg {
+  visibility: visible;
+}
+
+@keyframes lm-select-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes lm-select-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-select-list {
+    animation: none !important;
+  }
 }
 
 .lm-select:hover,

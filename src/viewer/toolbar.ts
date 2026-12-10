@@ -7,6 +7,7 @@ import { ChevronsRight, Code, FileText, Monitor, Moon, SlidersHorizontal, Sun } 
 import { setLocal } from "../platform/ext";
 import { fillWidthSelect, type Width } from "../settings";
 import type { ThemeChoice } from "../theme";
+import { enhanceSelect } from "../select";
 import { element, iconButton, setIcon } from "../ui";
 
 interface ToolbarOptions {
@@ -18,7 +19,8 @@ interface ToolbarOptions {
   onRaw: (raw: boolean) => void;
 }
 
-// Width, theme and raw view apply to this tab only (the defaults come from the settings page). Only the collapsed state is stored.
+// Width, theme and raw view apply to this tab only (the defaults come from the settings
+// page). Only the collapsed state is stored.
 export function createToolbar(options: ToolbarOptions): HTMLElement {
   const toolbar = element("div", "lm-toolbar");
   const items = element("div", "lm-toolbar-items");
@@ -84,6 +86,7 @@ export function createToolbar(options: ToolbarOptions): HTMLElement {
 
   items.append(width, themes, rawButton);
   toolbar.append(items, toggle);
+  enhanceSelect(width);
   setCollapsed(options.collapsed);
   return toolbar;
 }

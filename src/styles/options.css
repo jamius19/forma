@@ -34,6 +34,7 @@
 
 /* Larger than the shared 0.85rem select, to match the page text. */
 .lm-options .lm-select {
+  width: 9rem;
   height: 2.25rem;
   padding: 0 0.5rem;
   font-size: 1rem;

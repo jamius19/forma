@@ -62,6 +62,11 @@ html {
   font-family: var(--font-sans);
 }
 
+/* Fixed width, so the trigger and its list fit the longest preset ("Ultrawide"). */
+.lm-toolbar .lm-select-trigger {
+  width: 7.25rem;
+}
+
 .lm-toolbar.is-collapsed {
   border-radius: 999px;
 }

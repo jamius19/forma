@@ -21,6 +21,7 @@ import {
   WIDEN_PERCENTS,
   type Width,
 } from "../settings";
+import { enhanceSelect } from "../select";
 import { applyTheme, type ThemeChoice } from "../theme";
 
 const select = document.querySelector<HTMLSelectElement>("#width")!;
@@ -47,6 +48,10 @@ for (const [key, label] of Object.entries(TOC_MODES)) {
   tocMode.add(new Option(label, key));
 }
 tocMode.value = await loadTocMode();
+
+for (const each of [select, widen, theme, tocMode]) {
+  enhanceSelect(each);
+}
 
 select.onchange = async () => {
   await saveDefaultWidth(select.value as Width);
