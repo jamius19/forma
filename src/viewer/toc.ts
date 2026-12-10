@@ -205,7 +205,8 @@ export function createToc(
   depthGroup.append(...depthButtons);
   // Search: the input takes the title's place. It filters the links by a case-insensitive
   // regular expression.
-  const searchButton = iconButton(Search, "Search headings");
+  const searchButton = iconButton(Search, "Search headings (Ctrl+Shift+F)");
+  searchButton.setAttribute("aria-keyshortcuts", "Control+Shift+F");
   searchButton.classList.add("lm-toc-search-button");
   searchButton.setAttribute("aria-pressed", "false");
   const searchInput = element("input", "lm-toc-search");
@@ -421,6 +422,27 @@ export function createToc(
     if (event.key === "Escape" && !nav.inert && narrowOpen && !wide.matches) {
       setOpen(false);
       toggle.focus();
+    }
+    // Ctrl+Shift+F opens the sidebar if needed and focuses the search.
+    if (
+      event.ctrlKey &&
+      event.shiftKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      event.key.toLowerCase() === "f" &&
+      !hidden &&
+      !nav.inert
+    ) {
+      event.preventDefault();
+      if (!nav.classList.contains("is-open")) {
+        setOpen(true);
+      }
+      if (searching) {
+        searchInput.focus();
+        searchInput.select();
+      } else {
+        setSearching(true);
+      }
     }
   });
   wide.addEventListener("change", () => {

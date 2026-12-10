@@ -135,6 +135,8 @@ describe("createToc", () => {
 
   it("filters the links by a regular expression and keeps their parents", () => {
     const toc = createToc(article("# Setup\n\n## Install\n\n## Config\n\n# Usage"), false)!;
+    // Attached, so the search input can take focus.
+    document.body.append(toc.element);
     const button = toc.element.querySelector<HTMLButtonElement>(".lm-toc-search-button")!;
     const input = toc.element.querySelector<HTMLInputElement>(".lm-toc-search")!;
     const listed = () =>
@@ -154,6 +156,13 @@ describe("createToc", () => {
     expect(listed()).toEqual(["Setup", "Install", "Config", "Usage"]);
     search("nothing");
     expect(toc.element.querySelector<HTMLElement>(".lm-toc-empty")!.hidden).toBe(false);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(input.hidden).toBe(true);
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "F", ctrlKey: true, shiftKey: true }),
+    );
+    expect(input.hidden).toBe(false);
+    expect(document.activeElement).toBe(input);
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(input.hidden).toBe(true);
     expect(input.value).toBe("");
