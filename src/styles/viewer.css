@@ -19,8 +19,12 @@ html {
 .lm-page {
   box-sizing: border-box;
   max-width: calc(var(--lm-width, 800px) + 5rem);
-  /* Centered, but never under the docked table of contents. */
-  margin: 0 auto 0 max(var(--toc-space, 0px), calc((100% - var(--lm-width, 800px) - 5rem) / 2));
+  /* Centered in the space beside the docked table of contents (the whole window without it). */
+  margin: 0 auto 0
+    calc(
+      var(--toc-space, 0px) +
+        max(0px, (100% - var(--toc-space, 0px) - var(--lm-width, 800px) - 5rem) / 2)
+    );
   /* Side padding; wide tables and diagrams (markdown.css) read it. */
   --page-pad: 2.5rem;
   padding: 3.5rem var(--page-pad) 4rem;
