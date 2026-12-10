@@ -300,7 +300,7 @@ html.lm-toc-docked {
 
 /* Closed list and title: hidden, shifted left. visibility also keeps them out of the tab order
    and the accessibility tree. */
-.lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc-depth, .lm-toc > .lm-toc-list) {
+.lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc-depth, .lm-toc-search-button, .lm-toc-search, .lm-toc-empty, .lm-toc > .lm-toc-list) {
   opacity: 0;
   transform: translateX(-1rem);
   visibility: hidden;
@@ -340,7 +340,7 @@ html.lm-toc-animating .lm-page {
   transition: margin 200ms ease-out;
 }
 
-html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc-depth, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc-depth, .lm-toc-search-button, .lm-toc-search, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
 html.lm-toc-animating .lm-toc.is-drawer::before {
   transition:
     opacity 200ms ease-out,
@@ -348,7 +348,7 @@ html.lm-toc-animating .lm-toc.is-drawer::before {
     visibility 200ms;
 }
 
-html.lm-toc-animating .lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc-depth, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+html.lm-toc-animating .lm-toc:not(.is-open) :is(.lm-toc-title, .lm-toc-depth, .lm-toc-search-button, .lm-toc-search, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
 html.lm-toc-animating .lm-toc.is-drawer:not(.is-open)::before {
   transition-timing-function: ease-in;
 }
@@ -407,6 +407,37 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   color: var(--muted-foreground);
 }
 
+/* The search button sits right next to the panel toggle (cancels the header gap). */
+.lm-toc-search-button {
+  margin-left: -0.4rem;
+}
+
+/* Search input, in the title's place. */
+.lm-toc-search {
+  flex: 1;
+  min-width: 0;
+  height: 1.9rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--foreground);
+  outline: none;
+}
+
+.lm-toc-search::placeholder {
+  color: var(--muted-foreground);
+}
+
+.lm-toc-search[aria-invalid="true"] {
+  color: var(--alert-caution);
+}
+
+.lm-toc-empty {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
 /* H1 and H2 depth buttons, on the right of the title. */
 .lm-toc-depth {
   display: flex;
@@ -417,10 +448,10 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 /* Depth 1 hides H2 and H3 links, depth 2 hides H3 links, with their nested lists. A nested
    list left with no shown links is hidden too, so its top margin adds no space. Nested lists
    never hold H1 links. */
-.lm-toc[data-depth="1"] li:has(> :is(.lm-toc-h2, .lm-toc-h3)),
-.lm-toc[data-depth="2"] li:has(> .lm-toc-h3),
-.lm-toc[data-depth="1"] .lm-toc-list .lm-toc-list,
-.lm-toc[data-depth="2"] .lm-toc-list .lm-toc-list:not(:has(> li > .lm-toc-h2)) {
+.lm-toc:not(.is-searching)[data-depth="1"] li:has(> :is(.lm-toc-h2, .lm-toc-h3)),
+.lm-toc:not(.is-searching)[data-depth="2"] li:has(> .lm-toc-h3),
+.lm-toc:not(.is-searching)[data-depth="1"] .lm-toc-list .lm-toc-list,
+.lm-toc:not(.is-searching)[data-depth="2"] .lm-toc-list .lm-toc-list:not(:has(> li > .lm-toc-h2)) {
   display: none;
 }
 
@@ -504,7 +535,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   transform: rotate(-90deg);
 }
 
-.lm-toc li.is-collapsed > .lm-toc-list {
+.lm-toc:not(.is-searching) li.is-collapsed > .lm-toc-list {
   display: none;
 }
 
@@ -512,6 +543,15 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 .lm-toc[data-depth="1"] .lm-toc-fold,
 .lm-toc[data-depth="2"] li:not(:has(> .lm-toc-list > li > .lm-toc-h2)) > .lm-toc-fold {
   visibility: hidden;
+}
+
+/* The search shows all levels and opens collapsed sections, so the buttons do nothing then. */
+.lm-toc.is-searching .lm-toc-fold {
+  visibility: hidden;
+}
+
+.lm-toc li.is-filtered {
+  display: none;
 }
 
 /* H3 links sit a little closer together. */
@@ -632,7 +672,7 @@ html.lm-toc-resizing * {
 
   .lm-toolbar-items,
   html.lm-toc-animating .lm-page,
-  html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc-depth, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
+  html.lm-toc-animating .lm-toc :is(.lm-toc-title, .lm-toc-depth, .lm-toc-search-button, .lm-toc-search, .lm-toc > .lm-toc-list, .lm-toc-backdrop),
   html.lm-toc-animating .lm-toc.is-drawer::before {
     transition: none;
   }

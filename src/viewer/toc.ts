@@ -3,7 +3,7 @@
  * Since: 08/12/2026
  */
 
-import { ChevronDown, Heading1, Heading2, PanelLeftClose, PanelLeftOpen } from "lucide";
+import { ChevronDown, Heading1, Heading2, PanelLeftClose, PanelLeftOpen, Search } from "lucide";
 import { setLocal } from "../platform/ext";
 import { element, icon, iconButton, setIcon } from "../ui";
 import { addResizer } from "./toc-resize";
@@ -203,14 +203,28 @@ export function createToc(
   ];
   const depthGroup = element("div", "lm-toc-depth");
   depthGroup.append(...depthButtons);
+  // Search: the input takes the title's place. It filters the links by a case-insensitive
+  // regular expression.
+  const searchButton = iconButton(Search, "Search headings");
+  searchButton.classList.add("lm-toc-search-button");
+  searchButton.setAttribute("aria-pressed", "false");
+  const searchInput = element("input", "lm-toc-search");
+  searchInput.type = "search";
+  searchInput.placeholder = "Search (regex)";
+  searchInput.setAttribute("aria-label", "Search headings, regular expression");
+  searchInput.hidden = true;
+  const empty = element("p", "lm-toc-empty");
+  empty.textContent = "No matching headings";
+  empty.hidden = true;
   const header = element("div", "lm-toc-header");
-  header.append(toggle, title, depthGroup);
+  header.append(toggle, searchButton, title, searchInput, depthGroup);
   // Catches taps outside the open drawer, so they close it without reaching the page.
   const backdrop = element("div", "lm-toc-backdrop");
-  nav.append(backdrop, header, list);
+  nav.append(backdrop, header, list, empty);
   addResizer(nav, savedWidth);
 
   let depth = savedDepth === 1 || savedDepth === 2 ? savedDepth : 0;
+  let searching = false;
   let narrowOpen = false;
   let hidden = false;
   let pinned: HTMLAnchorElement | undefined;
@@ -226,12 +240,15 @@ export function createToc(
     }
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const line = atEnd ? innerHeight : 80;
-    // Links hidden by the depth buttons or inside a collapsed section cannot be active.
+    // Links hidden by the search, the depth buttons or a collapsed section cannot be active.
+    // The search overrides the other two.
     const shown = entries.filter(
       ([heading, link]) =>
         heading.getClientRects().length > 0 &&
-        (!depth || Number(heading.tagName[1]) <= depth) &&
-        !link.parentElement!.parentElement!.closest(".is-collapsed"),
+        (searching
+          ? !link.closest(".is-filtered")
+          : (!depth || Number(heading.tagName[1]) <= depth) &&
+            !link.parentElement!.parentElement!.closest(".is-collapsed")),
     );
     const passed = shown.filter(([heading]) => heading.getBoundingClientRect().top <= line);
     const next = pinned ?? (passed.pop() ?? shown[0])?.[1];
@@ -317,6 +334,54 @@ export function createToc(
       applyDepth();
       schedule();
     };
+  });
+
+  // Shows the matching links and the links above them. An invalid pattern filters nothing.
+  const filter = () => {
+    let pattern: RegExp | undefined;
+    let invalid = false;
+    try {
+      pattern = searchInput.value ? new RegExp(searchInput.value, "i") : undefined;
+    } catch {
+      invalid = true;
+    }
+    searchInput.setAttribute("aria-invalid", String(invalid));
+    const matches = new Set(
+      entries
+        .map(([, link]) => link)
+        .filter((link) => !pattern || pattern.test(link.textContent ?? "")),
+    );
+    for (const item of list.querySelectorAll("li")) {
+      const listed = [...item.querySelectorAll("a")].some((link) => matches.has(link));
+      item.classList.toggle("is-filtered", !listed);
+    }
+    empty.hidden = matches.size > 0;
+    schedule();
+  };
+  const setSearching = (on: boolean) => {
+    searching = on;
+    nav.classList.toggle("is-searching", on);
+    searchButton.setAttribute("aria-pressed", String(on));
+    title.hidden = on;
+    searchInput.hidden = !on;
+    if (on) {
+      searchInput.focus();
+    } else {
+      if (document.activeElement === searchInput) {
+        searchButton.focus();
+      }
+      searchInput.value = "";
+      filter();
+    }
+  };
+  searchButton.onclick = () => setSearching(!searching);
+  searchInput.addEventListener("input", filter);
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      // Closes the search only, not the narrow drawer.
+      event.stopPropagation();
+      setSearching(false);
+    }
   });
 
   toggle.onclick = () => setOpen(!nav.classList.contains("is-open"));

@@ -133,6 +133,33 @@ describe("createToc", () => {
     expect(one.parentElement!.classList.contains("is-collapsed")).toBe(false);
   });
 
+  it("filters the links by a regular expression and keeps their parents", () => {
+    const toc = createToc(article("# Setup\n\n## Install\n\n## Config\n\n# Usage"), false)!;
+    const button = toc.element.querySelector<HTMLButtonElement>(".lm-toc-search-button")!;
+    const input = toc.element.querySelector<HTMLInputElement>(".lm-toc-search")!;
+    const listed = () =>
+      [...toc.element.querySelectorAll("li:not(.is-filtered) > a")].map((link) => link.textContent);
+    const search = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    };
+
+    button.click();
+    expect(input.hidden).toBe(false);
+    expect(toc.element.querySelector<HTMLElement>(".lm-toc-title")!.hidden).toBe(true);
+    search("^conf|usage");
+    expect(listed()).toEqual(["Setup", "Config", "Usage"]);
+    search("(");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(listed()).toEqual(["Setup", "Install", "Config", "Usage"]);
+    search("nothing");
+    expect(toc.element.querySelector<HTMLElement>(".lm-toc-empty")!.hidden).toBe(false);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(input.hidden).toBe(true);
+    expect(input.value).toBe("");
+    expect(listed()).toEqual(["Setup", "Install", "Config", "Usage"]);
+  });
+
   describe("resize handle", () => {
     // jsdom: 1024px window and 16px rem, so the max is min(36, 64 - 27) = 36rem.
     const width = () => document.documentElement.style.getPropertyValue("--toc-width");
