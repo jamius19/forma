@@ -6,7 +6,7 @@
 /* Typography of the jamius19 blog posts (Tailwind typography + the site's overrides), rewritten
    as plain CSS for the viewer. */
 .lm-markdown {
-  --paragraph-leading: 1.43rem;
+  --paragraph-leading: 1.56rem;
 
   font-size: 1rem;
   line-height: var(--paragraph-leading);
@@ -14,7 +14,8 @@
   color: var(--foreground);
 }
 
-@media (1536px < width) {
+/* Screens larger than 1080p keep the tighter leading. */
+@media (1920px < width) {
   .lm-markdown {
     --paragraph-leading: 1.44rem;
   }
