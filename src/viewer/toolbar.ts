@@ -11,13 +11,14 @@ import { element, iconButton, setIcon } from "../ui";
 
 interface ToolbarOptions {
   width: Width;
+  theme: ThemeChoice;
   collapsed: boolean;
   onWidth: (width: Width) => void;
   onTheme: (theme: ThemeChoice) => void;
   onRaw: (raw: boolean) => void;
 }
 
-// Width, theme and raw view apply to this tab only. Only the collapsed state is stored.
+// Width, theme and raw view apply to this tab only (the defaults come from the settings page). Only the collapsed state is stored.
 export function createToolbar(options: ToolbarOptions): HTMLElement {
   const toolbar = element("div", "lm-toolbar");
   const items = element("div", "lm-toolbar-items");
@@ -42,7 +43,7 @@ export function createToolbar(options: ToolbarOptions): HTMLElement {
   for (const [theme, node, label] of themeChoices) {
     const button = iconButton(node, label);
     button.dataset.theme = theme;
-    button.setAttribute("aria-pressed", String(theme === "system"));
+    button.setAttribute("aria-pressed", String(theme === options.theme));
     button.onclick = () => {
       for (const other of themes.children) {
         other.setAttribute("aria-pressed", String(other === button));

@@ -4,6 +4,7 @@
  */
 
 import { getSynced, setSynced } from "./platform/ext";
+import type { ThemeChoice } from "./theme";
 
 export const WIDTHS = {
   narrow: { label: "Narrow", css: "640px" },
@@ -22,6 +23,21 @@ export async function loadDefaultWidth(): Promise<Width> {
 
 export function saveDefaultWidth(width: Width): Promise<void> {
   return setSynced({ defaultWidth: width });
+}
+
+export const THEMES: Record<ThemeChoice, string> = {
+  system: "System",
+  light: "Light",
+  dark: "Dark",
+};
+
+export async function loadDefaultTheme(): Promise<ThemeChoice> {
+  const { defaultTheme } = await getSynced({ defaultTheme: "system" });
+  return Object.hasOwn(THEMES, defaultTheme) ? (defaultTheme as ThemeChoice) : "system";
+}
+
+export function saveDefaultTheme(theme: ThemeChoice): Promise<void> {
+  return setSynced({ defaultTheme: theme });
 }
 
 // How much wider the Widen button makes a table or diagram, in percent of the text width.

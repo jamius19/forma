@@ -9,7 +9,13 @@ import "../styles/code.css";
 import "../styles/viewer.css";
 import { ArrowUpRight } from "lucide";
 import { assetUrl, getLocal } from "../platform/ext";
-import { loadDefaultWidth, loadWidenPercent, WIDTHS, type Width } from "../settings";
+import {
+  loadDefaultTheme,
+  loadDefaultWidth,
+  loadWidenPercent,
+  WIDTHS,
+  type Width,
+} from "../settings";
 import { applyTheme } from "../theme";
 import { element, icon } from "../ui";
 import { renderMarkdown } from "./render";
@@ -67,9 +73,15 @@ export async function start(): Promise<void> {
     document.querySelector("body > pre")?.textContent ??
     document.body.textContent ??
     "";
-  const [width, widenPercent, { toolbarCollapsed, tocCollapsed, tocWidth, tocDepth }] = await Promise.all([
+  const [
+    width,
+    widenPercent,
+    theme,
+    { toolbarCollapsed, tocCollapsed, tocWidth, tocDepth },
+  ] = await Promise.all([
     loadDefaultWidth(),
     loadWidenPercent(),
+    loadDefaultTheme(),
     getLocal({ toolbarCollapsed: false, tocCollapsed: false, tocWidth: 0, tocDepth: 0 }),
   ]);
 
@@ -94,6 +106,7 @@ export async function start(): Promise<void> {
 
   const toolbar = createToolbar({
     width,
+    theme,
     collapsed: toolbarCollapsed,
     onWidth: setWidth,
     onTheme: (theme) => applyTheme(theme, onThemeChange),
@@ -109,7 +122,7 @@ export async function start(): Promise<void> {
   setFavicon();
   setWidth(width);
   document.documentElement.style.setProperty("--lm-widen", String(widenPercent / 100));
-  applyTheme("system", onThemeChange);
+  applyTheme(theme, onThemeChange);
   document.body.replaceChildren(...(toc ? [toc.element] : []), page, toolbar, find.element);
   scrollToHash();
   let userScrolled = false;

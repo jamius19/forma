@@ -7,20 +7,29 @@ import "../styles/base.css";
 import "../styles/options.css";
 import {
   fillWidthSelect,
+  loadDefaultTheme,
   loadDefaultWidth,
   loadWidenPercent,
+  saveDefaultTheme,
   saveDefaultWidth,
   saveWidenPercent,
+  THEMES,
   WIDEN_PERCENTS,
   type Width,
 } from "../settings";
-import { applyTheme } from "../theme";
-
-applyTheme("system");
+import { applyTheme, type ThemeChoice } from "../theme";
 
 const select = document.querySelector<HTMLSelectElement>("#width")!;
 const widen = document.querySelector<HTMLSelectElement>("#widen")!;
+const theme = document.querySelector<HTMLSelectElement>("#theme")!;
 const status = document.querySelector<HTMLElement>("#status")!;
+
+// This page uses the default theme too, so a change shows at once.
+for (const [key, label] of Object.entries(THEMES)) {
+  theme.add(new Option(label, key));
+}
+theme.value = await loadDefaultTheme();
+applyTheme(theme.value as ThemeChoice);
 
 fillWidthSelect(select, await loadDefaultWidth());
 
@@ -36,5 +45,11 @@ select.onchange = async () => {
 
 widen.onchange = async () => {
   await saveWidenPercent(Number(widen.value));
+  status.textContent = "Saved.";
+};
+
+theme.onchange = async () => {
+  applyTheme(theme.value as ThemeChoice);
+  await saveDefaultTheme(theme.value as ThemeChoice);
   status.textContent = "Saved.";
 };
