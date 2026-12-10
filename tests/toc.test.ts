@@ -101,6 +101,24 @@ describe("createToc", () => {
     expect(buildToc(root).map((node) => node.text)).toEqual(["Intro", "Logo"]);
   });
 
+  it("toggles the H1 and H2 depth buttons, one at a time, and saves the depth", () => {
+    const toc = createToc(article("# One\n\n## Two\n\n### Three"), false, 0, 2)!;
+    const [h1, h2] = toc.element.querySelectorAll<HTMLButtonElement>(".lm-toc-depth button");
+    const state = () => [
+      toc.element.dataset.depth,
+      h1.getAttribute("aria-pressed"),
+      h2.getAttribute("aria-pressed"),
+    ];
+    expect(state()).toEqual(["2", "false", "true"]);
+    h1.click();
+    expect(state()).toEqual(["1", "true", "false"]);
+    expect(storageCalls.at(-1)).toEqual({ tocDepth: 1 });
+    h1.click();
+    expect(state()).toEqual(["0", "false", "false"]);
+    expect(storageCalls.at(-1)).toEqual({ tocDepth: 0 });
+    expect(createToc(article("# One"), false, 0, "junk")!.element.dataset.depth).toBe("0");
+  });
+
   describe("resize handle", () => {
     // jsdom: 1024px window and 16px rem, so the max is min(36, 64 - 27) = 36rem.
     const width = () => document.documentElement.style.getPropertyValue("--toc-width");

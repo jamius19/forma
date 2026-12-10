@@ -57,10 +57,10 @@ export async function start(): Promise<void> {
     document.querySelector("body > pre")?.textContent ??
     document.body.textContent ??
     "";
-  const [width, widenPercent, { toolbarCollapsed, tocCollapsed, tocWidth }] = await Promise.all([
+  const [width, widenPercent, { toolbarCollapsed, tocCollapsed, tocWidth, tocDepth }] = await Promise.all([
     loadDefaultWidth(),
     loadWidenPercent(),
-    getLocal({ toolbarCollapsed: false, tocCollapsed: false, tocWidth: 0 }),
+    getLocal({ toolbarCollapsed: false, tocCollapsed: false, tocWidth: 0, tocDepth: 0 }),
   ]);
 
   const article = element("article", "lm-markdown");
@@ -74,7 +74,7 @@ export async function start(): Promise<void> {
 
   const page = element("main", "lm-page");
   page.append(article, raw);
-  const toc = createToc(article, tocCollapsed, tocWidth);
+  const toc = createToc(article, tocCollapsed, tocWidth, tocDepth);
 
   // Relative links and images resolve against the document URL on their own, since the
   // rendered markdown lives in the original document.

@@ -3,7 +3,7 @@
  * Since: 08/12/2026
  */
 
-import { PanelLeftClose, PanelLeftOpen } from "lucide";
+import { Heading1, Heading2, PanelLeftClose, PanelLeftOpen } from "lucide";
 import { setLocal } from "../platform/ext";
 import { element, iconButton, setIcon } from "../ui";
 import { addResizer } from "./toc-resize";
@@ -151,6 +151,7 @@ export function createToc(
   article: HTMLElement,
   wideCollapsed: boolean,
   savedWidth: unknown = 0,
+  savedDepth: unknown = 0,
 ): Toc | undefined {
   const tree = buildToc(article);
   if (!tree.length) {
@@ -172,13 +173,22 @@ export function createToc(
   toggle.setAttribute("aria-controls", list.id);
   const title = element("span", "lm-toc-title");
   title.textContent = "Contents";
+  // Depth buttons: H1 shows only H1 links, H2 shows H1 and H2 links. At most one is on; with
+  // both off, all levels show.
+  const depthButtons = [
+    iconButton(Heading1, "Show only H1 headings"),
+    iconButton(Heading2, "Show only H1 and H2 headings"),
+  ];
+  const depthGroup = element("div", "lm-toc-depth");
+  depthGroup.append(...depthButtons);
   const header = element("div", "lm-toc-header");
-  header.append(toggle, title);
+  header.append(toggle, title, depthGroup);
   // Catches taps outside the open drawer, so they close it without reaching the page.
   const backdrop = element("div", "lm-toc-backdrop");
   nav.append(backdrop, header, list);
   addResizer(nav, savedWidth);
 
+  let depth = savedDepth === 1 || savedDepth === 2 ? savedDepth : 0;
   let narrowOpen = false;
   let hidden = false;
   let pinned: HTMLAnchorElement | undefined;
@@ -194,7 +204,11 @@ export function createToc(
     }
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const line = atEnd ? innerHeight : 80;
-    const shown = entries.filter(([heading]) => heading.getClientRects().length > 0);
+    // Links hidden by the depth buttons cannot be active.
+    const shown = entries.filter(
+      ([heading]) =>
+        heading.getClientRects().length > 0 && (!depth || Number(heading.tagName[1]) <= depth),
+    );
     const passed = shown.filter(([heading]) => heading.getBoundingClientRect().top <= line);
     const next = pinned ?? (passed.pop() ?? shown[0])?.[1];
     if (next === activeLink) {
@@ -266,6 +280,21 @@ export function createToc(
     }
   };
 
+  const applyDepth = () => {
+    nav.dataset.depth = String(depth);
+    depthButtons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(depth === index + 1));
+    });
+  };
+  depthButtons.forEach((button, index) => {
+    button.onclick = () => {
+      depth = depth === index + 1 ? 0 : index + 1;
+      setLocal({ tocDepth: depth });
+      applyDepth();
+      schedule();
+    };
+  });
+
   toggle.onclick = () => setOpen(!nav.classList.contains("is-open"));
   backdrop.onclick = (event) => {
     // The backdrop also lies under the drawer's own empty space; only taps beside it close.
@@ -311,6 +340,7 @@ export function createToc(
     addEventListener(type, () => (pinned = undefined), { passive: true });
   }
 
+  applyDepth();
   apply();
   schedule();
 
