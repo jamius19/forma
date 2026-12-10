@@ -21,6 +21,7 @@ import { applyTheme } from "../theme";
 import { element, icon } from "../ui";
 import { renderMarkdown } from "./render";
 import { addTableControls } from "./tables";
+import { addCodeCopy } from "./code";
 import { createFind } from "./find";
 import { createToc } from "./toc";
 import { createToolbar } from "./toolbar";
@@ -97,6 +98,7 @@ export async function start(): Promise<void> {
   const article = element("article", "lm-markdown");
   renderMarkdown(source, article);
   addTableControls(article);
+  addCodeCopy(article);
   markExternalLinks(article);
 
   const raw = element("pre", "lm-raw");

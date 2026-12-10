@@ -409,8 +409,55 @@
 }
 
 /* In a list item the code block often follows bare text, which has no bottom margin. */
-.lm-markdown li > pre {
+.lm-markdown li > :is(pre, .lm-code) {
   margin-top: 0.7em;
+}
+
+/* The code block (code.ts) holds the pre and the Copy button, and takes the pre's margin.
+   The pre keeps room on the right, so the button does not cover the first line. */
+.lm-markdown .lm-code {
+  position: relative;
+  margin: 0 0 1.5rem;
+}
+
+.lm-markdown .lm-code > pre {
+  margin: 0;
+  padding-right: 3em;
+}
+
+/* Same look as the copy button on the blog. */
+.lm-markdown .lm-code-copy {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: auto;
+  height: auto;
+  padding: 0.25rem;
+  border-color: color-mix(in oklab, var(--border) 60%, transparent);
+  border-radius: calc(var(--radius) * 0.8);
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  color: color-mix(in oklab, var(--foreground) 50%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  backdrop-filter: blur(4px);
+  transition:
+    color 150ms,
+    background-color 150ms,
+    box-shadow 150ms;
+}
+
+.lm-markdown .lm-code-copy:hover {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+}
+
+.lm-markdown .lm-code-copy svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.lm-markdown .lm-code-copy.is-copied {
+  color: var(--alert-tip);
 }
 
 .lm-markdown pre,
