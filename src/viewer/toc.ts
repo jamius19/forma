@@ -199,6 +199,7 @@ export function createToc(
   const toggle = iconButton(PanelLeftOpen, "");
   toggle.classList.add("lm-toc-toggle");
   toggle.setAttribute("aria-controls", list.id);
+  toggle.setAttribute("aria-keyshortcuts", "Alt+Q");
   const title = element("span", "lm-toc-title");
   title.textContent = "Contents";
   // Depth buttons: H1 shows only H1 links, H2 shows H1 and H2 links. At most one is on; with
@@ -304,7 +305,7 @@ export function createToc(
     setIcon(
       toggle,
       open ? PanelLeftClose : PanelLeftOpen,
-      open ? "Hide table of contents" : "Show table of contents",
+      open ? "Hide table of contents (Alt+Q)" : "Show table of contents (Alt+Q)",
     );
   };
 
@@ -450,11 +451,9 @@ export function createToc(
       setOpen(false);
       toggle.focus();
     }
-    // Alt+1 and Alt+2 toggle the H1 and H2 depth buttons. event.code, so the digit keys work
-    // on any keyboard layout.
-    const level = ({ Digit1: 1, Digit2: 2 } as Record<string, number>)[event.code];
+    // Alt+Q shows or hides the sidebar. Alt+1 and Alt+2 toggle the H1 and H2 depth buttons.
+    // event.code, so the keys work on any keyboard layout.
     if (
-      level &&
       event.altKey &&
       !event.ctrlKey &&
       !event.shiftKey &&
@@ -462,9 +461,17 @@ export function createToc(
       !hidden &&
       !nav.inert
     ) {
-      event.preventDefault();
-      toggleDepth(level);
-      return;
+      const level = ({ Digit1: 1, Digit2: 2 } as Record<string, number>)[event.code];
+      if (level) {
+        event.preventDefault();
+        toggleDepth(level);
+        return;
+      }
+      if (event.code === "KeyQ") {
+        event.preventDefault();
+        setOpen(!nav.classList.contains("is-open"));
+        return;
+      }
     }
     // Ctrl+Shift+F opens the sidebar if needed and focuses the search.
     if (

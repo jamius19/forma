@@ -69,6 +69,19 @@ describe("createToc", () => {
     expect(toc.element.classList.contains("is-open")).toBe(false);
   });
 
+  it("shows and hides the sidebar with Alt+Q", () => {
+    setWide(false);
+    const toc = createToc(article("# One"), false)!;
+    document.body.append(toc.element);
+    const press = () =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyQ", altKey: true }));
+    press();
+    expect(toc.element.classList.contains("is-open")).toBe(true);
+    press();
+    expect(toc.element.classList.contains("is-open")).toBe(false);
+    setWide(true);
+  });
+
   it("uses the drawer on wide windows when asked", () => {
     setWide(true);
     const toc = createToc(article("# One"), false, 0, 0, true)!;
