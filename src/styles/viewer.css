@@ -153,6 +153,9 @@ html {
   transform: none;
   transition-duration: 180ms;
   transition-timing-function: ease-out;
+  /* visibility turns on at once, or the input is still hidden when find.ts focuses it. It
+     still transitions on close, so the bar fades out. */
+  transition-property: opacity, transform;
 }
 
 .lm-find-input {
@@ -736,6 +739,12 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 
 .lm-toc.is-searching .lm-toc-title {
   transform: translateX(0.5rem);
+}
+
+/* The open search input turns visible at once, or it is still hidden when toc.ts focuses it.
+   It still transitions visibility on close, so it fades out. */
+.lm-toc.is-open.is-searching .lm-toc-search {
+  transition-property: opacity, transform;
 }
 
 .lm-toc-search {
