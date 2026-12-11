@@ -782,11 +782,11 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
 
 /* Depth 1 hides H2 and H3 links, depth 2 hides H3 links, with their nested lists. A nested
    list left with no shown links is hidden too, so its top margin adds no space. Nested lists
-   never hold H1 links. */
-.lm-toc:not(.is-searching)[data-depth="1"] li:has(> :is(.lm-toc-h2, .lm-toc-h3)),
-.lm-toc:not(.is-searching)[data-depth="2"] li:has(> .lm-toc-h3),
-.lm-toc:not(.is-searching)[data-depth="1"] .lm-toc-list .lm-toc-list,
-.lm-toc:not(.is-searching)[data-depth="2"] .lm-toc-list .lm-toc-list:not(:has(> li > .lm-toc-h2)) {
+   never hold H1 links. The search keeps the depth: it searches only the shown links. */
+.lm-toc[data-depth="1"] li:has(> :is(.lm-toc-h2, .lm-toc-h3)),
+.lm-toc[data-depth="2"] li:has(> .lm-toc-h3),
+.lm-toc[data-depth="1"] .lm-toc-list .lm-toc-list,
+.lm-toc[data-depth="2"] .lm-toc-list .lm-toc-list:not(:has(> li > .lm-toc-h2)) {
   display: none;
 }
 
@@ -880,7 +880,7 @@ html.lm-toc-animating:has(.lm-toc:not(.is-open)) .lm-page {
   visibility: hidden;
 }
 
-/* The search shows all levels and opens collapsed sections, so the buttons do nothing then. */
+/* The search opens collapsed sections, so the buttons do nothing then. */
 .lm-toc.is-searching .lm-toc-fold {
   visibility: hidden;
 }

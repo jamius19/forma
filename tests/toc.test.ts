@@ -134,6 +134,15 @@ describe("createToc", () => {
     h1.click();
     expect(state()).toEqual(["0", "false", "false"]);
     expect(storageCalls.at(-1)).toEqual({ tocDepth: 0 });
+    // Alt+1 and Alt+2 toggle the buttons too.
+    const press = (code: string) =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { code, altKey: true }));
+    press("Digit2");
+    expect(state()).toEqual(["2", "false", "true"]);
+    press("Digit1");
+    expect(state()).toEqual(["1", "true", "false"]);
+    press("Digit1");
+    expect(state()).toEqual(["0", "false", "false"]);
     expect(createToc(article("# One"), false, 0, "junk")!.element.dataset.depth).toBe("0");
   });
 
@@ -188,6 +197,30 @@ describe("createToc", () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(toc.element.classList.contains("is-searching")).toBe(false);
     expect(listed()).toEqual(["Setup", "Install", "Config", "Usage"]);
+  });
+
+  it("searches only the links the depth buttons show", () => {
+    const toc = createToc(
+      article("# Setup\n\n## Install\n\n### Install notes\n\n# Usage install"),
+      false,
+    )!;
+    document.body.append(toc.element);
+    const [h1, h2] = toc.element.querySelectorAll<HTMLButtonElement>(".lm-toc-depth button");
+    const input = toc.element.querySelector<HTMLInputElement>(".lm-toc-search")!;
+    const listed = () =>
+      [...toc.element.querySelectorAll("li:not(.is-filtered) > a")].map((link) => link.textContent);
+
+    toc.element.querySelector<HTMLButtonElement>(".lm-toc-search-button")!.click();
+    input.value = "install";
+    input.dispatchEvent(new Event("input"));
+    expect(listed()).toEqual(["Setup", "Install", "Install notes", "Usage install"]);
+    // The search runs again when the depth changes.
+    h2.click();
+    expect(listed()).toEqual(["Setup", "Install", "Usage install"]);
+    h1.click();
+    expect(listed()).toEqual(["Usage install"]);
+    h1.click();
+    expect(listed()).toEqual(["Setup", "Install", "Install notes", "Usage install"]);
   });
 
   describe("resize handle", () => {

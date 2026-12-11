@@ -202,11 +202,14 @@ export function createToc(
   const title = element("span", "lm-toc-title");
   title.textContent = "Contents";
   // Depth buttons: H1 shows only H1 links, H2 shows H1 and H2 links. At most one is on; with
-  // both off, all levels show.
+  // both off, all levels show. Alt+1 and Alt+2 toggle them.
   const depthButtons = [
-    iconButton(Heading1, "Show only H1 headings"),
-    iconButton(Heading2, "Show only H1 and H2 headings"),
+    iconButton(Heading1, "Show only H1 headings (Alt+1)"),
+    iconButton(Heading2, "Show only H1 and H2 headings (Alt+2)"),
   ];
+  depthButtons.forEach((button, index) => {
+    button.setAttribute("aria-keyshortcuts", `Alt+${index + 1}`);
+  });
   const depthGroup = element("div", "lm-toc-depth");
   depthGroup.append(...depthButtons);
   // Search: the input takes the title's place. It filters the links by a case-insensitive
@@ -251,7 +254,7 @@ export function createToc(
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const line = atEnd ? innerHeight : 80;
     // Links hidden by the search, the depth buttons or a collapsed section cannot be active.
-    // The search overrides the other two.
+    // The search applies the depth itself (see filter) and opens collapsed sections.
     const shown = entries.filter(
       ([heading, link]) =>
         heading.getClientRects().length > 0 &&
@@ -337,16 +340,21 @@ export function createToc(
       button.setAttribute("aria-pressed", String(depth === index + 1));
     });
   };
+  const toggleDepth = (level: number) => {
+    depth = depth === level ? 0 : level;
+    setLocal({ tocDepth: depth });
+    applyDepth();
+    if (searching) {
+      filter();
+    }
+    schedule();
+  };
   depthButtons.forEach((button, index) => {
-    button.onclick = () => {
-      depth = depth === index + 1 ? 0 : index + 1;
-      setLocal({ tocDepth: depth });
-      applyDepth();
-      schedule();
-    };
+    button.onclick = () => toggleDepth(index + 1);
   });
 
-  // Shows the matching links and the links above them. An invalid pattern filters nothing.
+  // Shows the matching links and the links above them. Only links the depth buttons show can
+  // match. An invalid pattern filters nothing.
   const filter = () => {
     let pattern: RegExp | undefined;
     let invalid = false;
@@ -358,6 +366,7 @@ export function createToc(
     searchInput.setAttribute("aria-invalid", String(invalid));
     const matches = new Set(
       entries
+        .filter(([heading]) => !depth || Number(heading.tagName[1]) <= depth)
         .map(([, link]) => link)
         .filter((link) => !pattern || pattern.test(link.textContent ?? "")),
     );
@@ -440,6 +449,22 @@ export function createToc(
     if (event.key === "Escape" && !nav.inert && narrowOpen && !docked()) {
       setOpen(false);
       toggle.focus();
+    }
+    // Alt+1 and Alt+2 toggle the H1 and H2 depth buttons. event.code, so the digit keys work
+    // on any keyboard layout.
+    const level = ({ Digit1: 1, Digit2: 2 } as Record<string, number>)[event.code];
+    if (
+      level &&
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.metaKey &&
+      !hidden &&
+      !nav.inert
+    ) {
+      event.preventDefault();
+      toggleDepth(level);
+      return;
     }
     // Ctrl+Shift+F opens the sidebar if needed and focuses the search.
     if (
