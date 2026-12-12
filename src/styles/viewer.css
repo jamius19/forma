@@ -365,9 +365,12 @@ html {
   text-align: center;
 }
 
-/* The block a result jumps to fades from a highlight. */
+/* The block a result jumps to gets a box that fades out. An outline, so it takes no space;
+   the offset keeps it a little away from the content. */
 .lm-quick-flash {
   border-radius: 4px;
+  outline: 2px solid transparent;
+  outline-offset: 0.4rem;
   animation: lm-quick-flash 1.4s ease-out;
 }
 
@@ -399,7 +402,7 @@ html {
 
 @keyframes lm-quick-flash {
   from {
-    background-color: color-mix(in oklab, var(--alert-warning) 30%, transparent);
+    outline-color: var(--alert-warning);
   }
 }
 

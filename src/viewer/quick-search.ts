@@ -381,7 +381,8 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
       return;
     }
     close(() => {
-      target.scrollIntoView({ block: "center" });
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
       target.classList.remove("lm-quick-flash");
       void target.offsetWidth;
       target.classList.add("lm-quick-flash");
