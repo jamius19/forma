@@ -380,15 +380,28 @@ export function createQuickSearch(article: HTMLElement): HTMLDialogElement {
     if (!target) {
       return;
     }
-    close(() => {
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    const flash = () => {
       target.classList.remove("lm-quick-flash");
       void target.offsetWidth;
       target.classList.add("lm-quick-flash");
       target.addEventListener("animationend", () => target.classList.remove("lm-quick-flash"), {
         once: true,
       });
+    };
+    close(() => {
+      // The flash starts when the scroll stops. A target already in place does not scroll,
+      // so there is no scrollend: it flashes at once. The page scrolls to center the target,
+      // within the scroll range.
+      const { top, height } = target.getBoundingClientRect();
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const to = Math.min(max, Math.max(0, scrollY + top + height / 2 - innerHeight / 2));
+      if (Math.abs(to - scrollY) < 1) {
+        flash();
+        return;
+      }
+      document.addEventListener("scrollend", flash, { once: true });
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     });
   };
 
